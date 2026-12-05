@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>የመስክ ጉዞ እና የውሎ አበል መከታተያ (2018–2023 ዓ.ም)</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-light: #2563eb;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #059669;
+      --success-bg: #d1fae5;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+    }
+    * { box-sizing: border-box; font-family: 'Noto Sans Ethiopic', system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 84px; }
+    
+    /* Header */
+    .app-header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);
+      color: #fff;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .app-title { font-size: 16px; font-weight: 700; margin: 0; }
+    .profile-badge {
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.3);
+      color: #fff;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .year-bar {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(15, 23, 42, 0.25);
+      padding: 6px 10px;
+      border-radius: 10px;
+      gap: 8px;
+    }
+    .year-bar label { font-size: 12px; color: #dbeafe; font-weight: 600; }
+    .year-bar select {
+      background: #fff;
+      color: #1e3a8a;
+      border: none;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    /* Container */
+    .container { max-width: 720px; margin: 0 auto; padding: 14px; }
+    .tab-view { display: none; }
+    .tab-view.active { display: block; }
+
+    /* KPI Cards */
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    .kpi-card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .kpi-label { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 18px; font-weight: 700; margin-top: 4px; color: var(--primary); }
+    .kpi-card.warn { background: #fffbeb; border-color: #fde68a; }
+    .kpi-card.warn .kpi-val { color: var(--warning); }
+    .kpi-card.ok { background: #ecfdf5; border-color: #a7f3d0; }
+    .kpi-card.ok .kpi-val { color: var(--success); }
+
+    /* Cards & Buttons */
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card-title { font-size: 14.5px; font-weight: 700; margin: 0 0 10px 0; color: var(--primary); display: flex; justify-content: space-between; align-items: center; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn-primary { background: var(--primary-light); color: #fff; width: 100%; }
+    .btn-primary:active { transform: scale(0.99); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+
+    /* Forms */
+    .form-group { margin-bottom: 11px; }
+    .form-group label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 4px; color: #334155; }
+    .form-control {
+      width: 100%;
+      padding: 10px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 13.5px;
+      background: #fff;
+    }
+    .form-control:focus { outline: none; border-color: var(--primary-light); box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* Mission Item */
+    .mission-item {
+      background: #fff;
+      border-radius: 14px;
+      padding: 13px;
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--success);
+      margin-bottom: 10px;
+    }
+    .mission-item.pending { border-left-color: var(--warning); background: #fffdf7; }
+    .m-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .m-title { font-weight: 700; font-size: 14px; margin: 0; }
+    .badge { padding: 3px 8px; border-radius: 20px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .badge-ok { background: var(--success-bg); color: var(--success); }
+    .badge-warn { background: var(--warning-bg); color: var(--warning); }
+    .m-meta { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.55; }
+    .m-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+
+    /* Filter Chips */
+    .chips { display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; padding-bottom: 2px; }
+    .chip {
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 4px;
+      z-index: 50;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 4px;
+    }
+    .nav-btn.active { color: var(--primary-light); }
+    .nav-icon { font-size: 18px; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.55);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: #fff; border-radius: 16px; width: 100%; max-width: 460px; padding: 18px; max-height: 90vh; overflow-y: auto; }
+
+    /* Alert box */
+    .alert { padding: 10px 12px; border-radius: 10px; font-size: 12.5px; margin-bottom: 10px; font-weight: 600; }
+    .alert-danger { background: var(--danger-bg); color: var(--danger); border: 1px solid #fecaca; }
+    .alert-info { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+
+    /* Print styles */
+    @media print {
+      .app-header, .bottom-nav, .no-print { display: none !important; }
+      body { background: #fff; padding: 0; }
+      .tab-view { display: block !important; }
+      #tab-add, #tab-list { display: none !important; }
+      #tab-report { display: block !important; }
+      .card { border: 1px solid #999; box-shadow: none; }
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    th, td { border: 1px solid #cbd5e1; padding: 6px; text-align: left; }
+    th { background: #f1f5f9; font-weight: 700; }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="header-top">
+      <div>
+        <h1 class="app-title">የመስክ ጉዞ እና የውሎ አበል መከታተያ</h1>
+        <div id="headerUserText" style="font-size:11.5px; color:#bfdbfe; margin-top:2px;">ተጠቃሚ፡ ያልተሞላ (መገለጫ ይሙሉ)</div>
+      </div>
+      <button class="profile-badge" onclick="openProfileModal()">መገለጫ ✎</button>
+    </div>
+    <div class="year-bar">
+      <label for="fiscalYearSelect">የበጀት ዓመት (5 ዓመት)፡</label>
+      <select id="fiscalYearSelect" onchange="changeFiscalYear()">
+        <option value="2018/2019">2018/2019 ዓ.ም</option>
+        <option value="2019/2020">2019/2020 ዓ.ም</option>
+        <option value="2020/2021">2020/2021 ዓ.ም</option>
+        <option value="2021/2022">2021/2022 ዓ.ም</option>
+        <option value="2022/2023">2022/2023 ዓ.ም</option>
+      </select>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: DASHBOARD -->
+    <section id="tab-dash" class="tab-view active">
+      <div id="welcomeBanner" class="alert alert-info" style="display:none;">
+        👋 እንኳን ደህና መጡ! ይህ አፕ ለማንኛውም ሰራተኛ ክፍት ነው። በመጀመሪያ <b>«መገለጫ ✎»</b> የሚለውን በመንካት ስምዎንና መስሪያ ቤትዎን ያስገቡ።
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">ጠቅላላ የሚሽን ብዛት</div>
+          <div class="kpi-val" id="kpiTrips">0 ጉዞ</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">ጠቅላላ የመስክ ቀናት</div>
+          <div class="kpi-val" id="kpiDays">0 ቀን</div>
+        </div>
+        <div class="kpi-card ok">
+          <div class="kpi-label">ጠቅላላ አበል ወጪ</div>
+          <div class="kpi-val" id="kpiTotal">0.00 ብር</div>
+        </div>
+        <div class="kpi-card warn">
+          <div class="kpi-label">ያልተወዳደቀ ቀሪ ሂሳብ</div>
+          <div class="kpi-val" id="kpiPending">0.00 ብር</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>ፈጣን እርምጃዎች</span>
+        </div>
+        <div class="row-2">
+          <button class="btn btn-primary" onclick="switchTab('add')">+ አዲስ ጉዞ መዝግብ</button>
+          <button class="btn btn-outline" onclick="filterPendingFromDash()">⚠️ ያልተወዳደቁትን እይ</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>የቅርብ ጊዜ የመስክ ጉዞዎች</span>
+          <span id="dashYearBadge" style="font-size:11.5px; color:var(--muted);">2018/2019 ዓ.ም</span>
+        </div>
+        <div id="recentList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ADD MISSION -->
+    <section id="tab-add" class="tab-view">
+      <div class="card">
+        <div class="card-title">አዲስ የሚሽን / የውሎ አበል መመዝገቢያ</div>
+        <div id="formAlert" class="alert alert-danger" style="display:none;"></div>
+
+        <form id="missionForm" onsubmit="saveMission(event)">
+          <div class="form-group">
+            <label>የውሎ አበል የተወሰደበት ምክንያት / የተልዕኮ ዓላማ *</label>
+            <input type="text" id="mReason" class="form-control" placeholder="ለምሳሌ፡ የመስክ ቴክኒካል ድጋፍና ክትትል" required />
+          </div>
+
+          <div class="form-group">
+            <label>የጉዞ መዳረሻ (ቦታ / ወረዳ) *</label>
+            <select id="mDest" class="form-control" onchange="onDestChange()" required></select>
+            <input type="text" id="mCustomDest" class="form-control" placeholder="አዲስ የቦታ ስም እዚህ ይጻፉ..." style="display:none; margin-top:6px;" />
+          </div>
+
+          <div class="row-2">
+            <div class="form-group">
+              <label>መነሻ ወር (ከ) *</label>
+              <select id="startMonth" class="form-control" onchange="populateDays('start')"></select>
+            </div>
+            <div class="form-group">
+              <label>መነሻ ቀን *</label>
+              <select id="startDay" class="form-control" onchange="updateCalculatedPreview()"></select>
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="form-group">
+              <label>መመለሻ ወር (እስከ) *</label>
+              <select id="endMonth" class="form-control" onchange="populateDays('end')"></select>
+            </div>
+            <div class="form-group">
+              <label>መመለሻ ቀን *</label>
+              <select id="endDay" class="form-control" onchange="updateCalculatedPreview()"></select>
+            </div>
+          </div>
+
+          <div class="alert alert-info" id="dateCalcBanner">
+            የጉዞ ጊዜ፡ <b>1 ቀን</b> | ጠቅላላ ክፍያ፡ <b>0.00 ብር</b>
+          </div>
+
+          <div class="row-2">
+            <div class="form-group">
+              <label>የቀን ተመን (ብር) *</label>
+              <input type="number" step="0.01" id="mRate" class="form-control" placeholder="1418" oninput="updateCalculatedPreview()" required />
+            </div>
+            <div class="form-group">
+              <label>የሰነድ / ቼክ ቁጥር</label>
+              <input type="text" id="mDocNo" class="form-control" placeholder="PV-1042 / CHK-..." />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>የክፍያው አይነት እና ሁኔታ *</label>
+            <select id="mPayment" class="form-control" required>
+              <option value="በሠንጠረዥ(Table) - (የተወዳደቀ)">በሠንጠረዥ(Table) - (የተወዳደቀ)</option>
+              <option value="በቼክ የተከፈለ (ቅድመ ክፍያ 4211) - (ያል-ተወዳደቀ)">በቼክ የተከፈለ (ቅድመ ክፍያ 4211) - (ያል-ተወዳደቀ)</option>
+              <option value="በቼክ የተከፈለ (በሞተ 6231) - (የተወዳደቀ)">በቼክ የተከፈለ (በሞተ 6231) - (የተወዳደቀ)</option>
+              <option value="በጥሬ ገንዘብ የተከፈለ - (ያል-ተወዳደቀ)">በጥሬ ገንዘብ የተከፈለ - (ያል-ተወዳደቀ)</option>
+              <option value="በጥሬ ገንዘብ የተከፈለ - (የተወዳደቀ)">በጥሬ ገንዘብ የተከፈለ - (የተወዳደቀ)</option>
+              <option value="Other Payment - (ያል-ተወዳደቀ)">Other Payment - (ያል-ተወዳደቀ)</option>
+              <option value="Other Payment - (የተወዳደቀ)">Other Payment - (የተወዳደቀ)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>ምርመራ / ተጨማሪ ማስታወሻ</label>
+            <input type="text" id="mNote" class="form-control" placeholder="ሪፖርት ቀርቧል / ሰነድ ተያይዟል..." />
+          </div>
+
+          <button type="submit" class="btn btn-primary">💾 መረጃውን አስቀምጥ</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 3: MISSION LIST -->
+    <section id="tab-list" class="tab-view">
+      <div class="chips">
+        <button class="chip active" id="chipAll" onclick="setListFilter('ALL')">ሁሉም ጉዞዎች</button>
+        <button class="chip" id="chipPending" onclick="setListFilter('PENDING')">⚠️ ያል-ተወዳደቀ ብቻ</button>
+        <button class="chip" id="chipSettled" onclick="setListFilter('SETTLED')">✅ የተወዳደቀ ብቻ</button>
+      </div>
+      <div id="missionListContainer"></div>
+    </section>
+
+    <!-- TAB 4: REPORTS & BACKUP -->
+    <section id="tab-report" class="tab-view">
+      <div class="card no-print">
+        <div class="card-title">ሪፖርት ማውጫ እና ባክአፕ (Export & Backup)</div>
+        <div class="row-2" style="margin-bottom:8px;">
+          <button class="btn btn-primary" onclick="window.print()">🖨️ PDF / ፕሪንት አውጣ</button>
+          <button class="btn btn-success" onclick="exportCSV()">📊 Excel (CSV) አውርድ</button>
+        </div>
+        <div class="row-2">
+          <button class="btn btn-outline" onclick="downloadBackup()">⬇️ ባክአፕ (JSON) አስቀምጥ</button>
+          <label class="btn btn-outline" style="margin:0; cursor:pointer;">
+            ⬆️ ባክአፕ መልስ (Restore)
+            <input type="file" accept=".json" onchange="restoreBackup(event)" style="display:none;" />
+          </label>
+        </div>
+        <div style="margin-top:12px; padding-top:10px; border-top:1px dashed var(--border); display:flex; gap:8px;">
+          <button class="btn btn-outline btn-sm" onclick="loadDemoData()">🧪 የመሞከሪያ ናሙና አሳይ</button>
+          <button class="btn btn-danger btn-sm" onclick="clearCurrentYearData()">🗑️ የዚህን ዓመት ዳታ አጽዳ</button>
+        </div>
+      </div>
+
+      <div class="card" id="printableReport">
+        <div style="text-align:center; border-bottom:2px solid var(--primary); padding-bottom:8px; margin-bottom:10px;">
+          <div id="repOrg" style="font-weight:700; font-size:15px; color:var(--primary);">የመስሪያ ቤቱ ስም</div>
+          <div style="font-size:12.5px; font-weight:600;">የመስክ ጉዞ (የውሎ አበል) አፈጻጸም ሪፖርት — <span id="repYear">2018/2019 ዓ.ም</span></div>
+          <div id="repUser" style="font-size:11.5px; color:var(--muted); margin-top:3px;">ሰራተኛ፡ - | የሥራ ክፍል፡ -</div>
+        </div>
+
+        <div id="repSummaryText" style="font-size:12px; margin-bottom:10px; font-weight:600;"></div>
+
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>ተ.ቁ</th>
+                <th>የጉዞው ምክንያት</th>
+                <th>መዳረሻ</th>
+                <th>ከ - እስከ</th>
+                <th>ቀን</th>
+                <th>ተመን</th>
+                <th>ጠቅላላ ብር</th>
+                <th>ሁኔታ</th>
+              </tr>
+            </thead>
+            <tbody id="reportTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-dash" onclick="switchTab('dash')">
+      <span class="nav-icon">🏠</span>
+      <span>ዳሽቦርድ</span>
+    </button>
+    <button class="nav-btn" id="nav-add" onclick="switchTab('add')">
+      <span class="nav-icon">➕</span>
+      <span>አዲስ ጉዞ</span>
+    </button>
+    <button class="nav-btn" id="nav-list" onclick="switchTab('list')">
+      <span class="nav-icon">📋</span>
+      <span>ዝርዝር</span>
+    </button>
+    <button class="nav-btn" id="nav-report" onclick="switchTab('report')">
+      <span class="nav-icon">📄</span>
+      <span>ሪፖርት</span>
+    </button>
+  </nav>
+
+  <!-- PROFILE MODAL -->
+  <div class="modal-backdrop" id="profileModal">
+    <div class="modal">
+      <div class="card-title">
+        <span>የተጠቃሚ መገለጫ (Profile Setup)</span>
+        <button class="btn btn-outline btn-sm" onclick="closeProfileModal()">✕</button>
+      </div>
+      <div class="form-group">
+        <label>የሰራተኛው ሙሉ ስም</label>
+        <input type="text" id="profName" class="form-control" placeholder="ሙሉ ስምዎን ያስገቡ" />
+      </div>
+      <div class="form-group">
+        <label>መስሪያ ቤት / ቢሮ</label>
+        <input type="text" id="profOrg" class="form-control" placeholder="ለምሳሌ፡ መስኖና ቆላማ አካባቢ ልማት ቢሮ" />
+      </div>
+      <div class="form-group">
+        <label>የሥራ ክፍል / ዳይሬክቶሬት</label>
+        <input type="text" id="profDept" class="form-control" placeholder="ለምሳሌ፡ ICT ዳይሬክቶሬት" />
+      </div>
+      <div class="form-group">
+        <label>መደበኛ የቀን አበል ተመን (ብር - አማራጭ)</label>
+        <input type="number" step="0.01" id="profDefaultRate" class="form-control" placeholder="1418" />
+      </div>
+      <button class="btn btn-primary" onclick="saveProfile()">መገለጫ አስቀምጥ</button>
+    </div>
+  </div>
+
+  <script>
+    // Register Service Worker for Offline PWA
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    const STORAGE_KEY = 'eth_mission_allowance_v1';
+    const PROFILE_KEY = 'eth_mission_profile_v1';
+
+    const DESTINATIONS = [
+      "አዲስ አበባ (Addis Ababa)",
+      "ድሬዳዋ (Dire Dawa)",
+      "ወላይታ ሶዶ (ደቡብ ኢትዮጵያ ክልል)",
+      "አርባ ምንጭ (ደቡብ ኢትዮጵያ ክልል)",
+      "ዲላ (ደቡብ ኢትዮጵያ ክልል)",
+      "ጂንካ (ደቡብ ኢትዮጵያ ክልል)",
+      "ሳውላ (ደቡብ ኢትዮጵያ ክልል)",
+      "ካራት (ደቡብ ኢትዮጵያ ክልል)",
+      "ሀዋሳ (ሲዳማ ክልል)",
+      "ሆሳዕና (ማዕከላዊ ኢትዮጵያ ክልል)",
+      "ወልቂጤ (ማዕከላዊ ኢትዮጵያ ክልል)",
+      "ቦንጋ (ደቡብ ምዕራብ ኢትዮጵያ ክልል)",
+      "ሚዛን አማን (ደቡብ ምዕራብ ኢትዮጵያ ክልል)",
+      "ታርጫ (ደቡብ ምዕራብ ኢትዮጵያ ክልል)",
+      "አዳማ (ኦሮሚያ ክልል)",
+      "ባህር ዳር (አማራ ክልል)",
+      "መቀሌ (ትግራይ ክልል)",
+      "ሰመራ (አፋር ክልል)",
+      "ጅግጅጋ (ሶማሌ ክልል)",
+      "አሶሳ (ቤኒሻንጉል ጉሙዝ ክልል)",
+      "ጋምቤላ (ጋምቤላ ክልል)",
+      "ሐረር (ሐረሪ ክልል)",
+      "1. ደቡብ ኦሞ ዞን (ጂንካ)",
+      "2. ጋሞ ዞን (አርባ ምንጭ)",
+      "3. ጎፋ ዞን (ሳውላ)",
+      "4. ወላይታ ዞን (ወላይታ ሶዶ)",
+      "5. ጌዴኦ ዞን (ዲላ)",
+      "6. ኮንሶ ዞን (ካራት)",
+      "7. ደራሼ ዞን (ጊዶሌ)",
+      "8. ባስኬቶ ዞን (ላስካ)",
+      "9. አሪ ዞን (ጂንካ/ገሊላ)",
+      "10. አሌ ዞን (ቆላንጎ)",
+      "11. ቡርጂ ዞን (ሶያማ)",
+      "12. አማሮ ዞን (ኬሌ)",
+      "1. ዳሰነች ወረዳ (ኦሞራቴ)",
+      "2. ሐመር ወረዳ (ዲመካ / ቱርሚ)",
+      "3. በና ፀማይ ወረዳ (ቀይ አፈር)",
+      "4. ማሌ ወረዳ (ለሞ ገነት)",
+      "5. ኛንጋቶም ወረዳ (ካንጉተን)",
+      "6. ሰላማጎ ወረዳ (ሃና)",
+      "__CUSTOM__"
+    ];
+
+    // Ethiopian Fiscal Year Months (Hamle = index 0 ... Sene = index 12)
+    const FISCAL_MONTHS = [
+      { mNum: 11, name: "ሐምሌ", yearOffset: 0 },
+      { mNum: 12, name: "ነሐሴ", yearOffset: 0 },
+      { mNum: 13, name: "ጳጉሜ", yearOffset: 0 },
+      { mNum: 1,  name: "መስከረም", yearOffset: 1 },
+      { mNum: 2,  name: "ጥቅምት", yearOffset: 1 },
+      { mNum: 3,  name: "ኅዳር", yearOffset: 1 },
+      { mNum: 4,  name: "ታኅሣሥ", yearOffset: 1 },
+      { mNum: 5,  name: "ጥር", yearOffset: 1 },
+      { mNum: 6,  name: "የካቲት", yearOffset: 1 },
+      { mNum: 7,  name: "መጋቢት", yearOffset: 1 },
+      { mNum: 8,  name: "ሚያዝያ", yearOffset: 1 },
+      { mNum: 9,  name: "ግንቦት", yearOffset: 1 },
+      { mNum: 10, name: "ሰኔ", yearOffset: 1 }
+    ];
+
+    let missions = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    let profile = JSON.parse(localStorage.getItem(PROFILE_KEY) || '{"name":"","org":"","dept":"","defaultRate":""}');
+    let listFilter = 'ALL';
+
+    function getSelectedFY() {
+      return document.getElementById('fiscalYearSelect').value;
+    }
+
+    function getStartYearNum(fy) {
+      return parseInt(fy.split('/')[0], 10);
+    }
+
+    // Check Pagume days for a given Ethiopian year (Pagume of year Y has 6 days if (Y + 1) % 4 === 0, e.g., 2019 & 2023)
+    function getPagumeDays(ethYear) {
+      return ((ethYear + 1) % 4 === 0) ? 6 : 5;
+    }
+
+    // Build full ordered calendar array for selected fiscal year
+    function buildFiscalCalendar(fy) {
+      const baseYear = getStartYearNum(fy);
+      const daysList = [];
+      let serial = 1;
+      FISCAL_MONTHS.forEach((fm, idx) => {
+        const y = baseYear + fm.yearOffset;
+        const maxD = (fm.mNum === 13) ? getPagumeDays(y) : 30;
+        for (let d = 1; d <= maxD; d++) {
+          const dd = String(d);
+          const mm = String(fm.mNum).padStart(2, '0');
+          daysList.push({
+            serial: serial++,
+            monthIdx: idx,
+            mNum: fm.mNum,
+            mName: fm.name,
+            day: d,
+            year: y,
+            code: `${dd}-${mm}-${y}`,
+            label: `${fm.name} ${d}፣ ${y} ዓ.ም`
+          });
+        }
+      });
+      return daysList;
+    }
+
+    function getBookedSerialSet(fy) {
+      const cal = buildFiscalCalendar(fy);
+      const mapCodeToSerial = {};
+      cal.forEach(c => mapCodeToSerial[c.code] = c.serial);
+      const booked = new Set();
+      missions.filter(m => m.fy === fy).forEach(m => {
+        const s1 = mapCodeToSerial[m.startDate];
+        const s2 = mapCodeToSerial[m.endDate];
+        if (s1 && s2) {
+          for (let s = s1; s <= s2; s++) booked.add(s);
+        }
+      });
+      return booked;
+    }
+
+    function initSelectors() {
+      // Destinations
+      const destSel = document.getElementById('mDest');
+      destSel.innerHTML = '';
+      DESTINATIONS.forEach(d => {
+        const opt = document.createElement('option');
+        opt.value = d;
+        opt.textContent = (d === '__CUSTOM__') ? '➕ ሌላ አዲስ ቦታ ጨምር...' : d;
+        destSel.appendChild(opt);
+      });
+
+      // Months
+      ['startMonth', 'endMonth'].forEach(id => {
+        const sel = document.getElementById(id);
+        sel.innerHTML = '';
+        const baseYear = getStartYearNum(getSelectedFY());
+        FISCAL_MONTHS.forEach((fm, idx) => {
+          const opt = document.createElement('option');
+          opt.value = idx;
+          opt.textContent = `${fm.name} (${baseYear + fm.yearOffset})`;
+          sel.appendChild(opt);
+        });
+      });
+
+      populateDays('start');
+      populateDays('end');
+    }
+
+    function onDestChange() {
+      const val = document.getElementById('mDest').value;
+      document.getElementById('mCustomDest').style.display = (val === '__CUSTOM__') ? 'block' : 'none';
+    }
+
+    function populateDays(which) {
+      const fy = getSelectedFY();
+      const baseYear = getStartYearNum(fy);
+      const mIdx = parseInt(document.getElementById(which + 'Month').value, 10);
+      const fm = FISCAL_MONTHS[mIdx];
+      const y = baseYear + fm.yearOffset;
+      const maxD = (fm.mNum === 13) ? getPagumeDays(y) : 30;
+      const booked = getBookedSerialSet(fy);
+      const cal = buildFiscalCalendar(fy);
+
+      const daySel = document.getElementById(which + 'Day');
+      const prevVal = parseInt(daySel.value || '1', 10);
+      daySel.innerHTML = '';
+
+      for (let d = 1; d <= maxD; d++) {
+        const mm = String(fm.mNum).padStart(2, '0');
+        const code = `${d}-${mm}-${y}`;
+        const entry = cal.find(c => c.code === code);
+        const isTaken = entry && booked.has(entry.serial);
+        const opt = document.createElement('option');
+        opt.value = d;
+        opt.textContent = isTaken ? `${d} ⛔ (ተይዟል)` : `${d} ✓ (ነፃ)`;
+        if (isTaken) opt.style.color = '#dc2626';
+        daySel.appendChild(opt);
+      }
+      daySel.value = (prevVal <= maxD) ? prevVal : 1;
+
+      if (which === 'start') {
+        const endM = document.getElementById('endMonth');
+        if (parseInt(endM.value, 10) < mIdx) {
+          endM.value = mIdx;
+          populateDays('end');
+        }
+      }
+      updateCalculatedPreview();
+    }
+
+    function getFormDates() {
+      const fy = getSelectedFY();
+      const baseYear = getStartYearNum(fy);
+      const smIdx = parseInt(document.getElementById('startMonth').value, 10);
+      const sd = parseInt(document.getElementById('startDay').value, 10);
+      const emIdx = parseInt(document.getElementById('endMonth').value, 10);
+      const ed = parseInt(document.getElementById('endDay').value, 10);
+
+      const sfm = FISCAL_MONTHS[smIdx];
+      const efm = FISCAL_MONTHS[emIdx];
+      const sy = baseYear + sfm.yearOffset;
+      const ey = baseYear + efm.yearOffset;
+
+      const sCode = `${sd}-${String(sfm.mNum).padStart(2, '0')}-${sy}`;
+      const eCode = `${ed}-${String(efm.mNum).padStart(2, '0')}-${ey}`;
+
+      const cal = buildFiscalCalendar(fy);
+      const sObj = cal.find(c => c.code === sCode);
+      const eObj = cal.find(c => c.code === eCode);
+      return { fy, sObj, eObj };
+    }
+
+    function updateCalculatedPreview() {
+      const { sObj, eObj } = getFormDates();
+      const rate = parseFloat(document.getElementById('mRate').value || '0');
+      const banner = document.getElementById('dateCalcBanner');
+      if (!sObj || !eObj) return;
+
+      if (eObj.serial < sObj.serial) {
+        banner.className = 'alert alert-danger';
+        banner.innerHTML = '⚠️ ስህተት፡ የመመለሻ ቀን ከመነሻ ቀን መቅደም አይችልም!';
+        return;
+      }
+      const days = (eObj.serial - sObj.serial) + 1;
+      const total = days * rate;
+      banner.className = 'alert alert-info';
+      banner.innerHTML = `የጉዞ ጊዜ፡ <b>${days} ቀን</b> (${sObj.code} እስከ ${eObj.code})<br>ጠቅላላ ክፍያ፡ <b>${total.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2})} ብር</b>`;
+    }
+
+    function saveMission(e) {
+      e.preventDefault();
+      const alertBox = document.getElementById('formAlert');
+      alertBox.style.display = 'none';
+
+      const { fy, sObj, eObj } = getFormDates();
+      if (!sObj || !eObj || eObj.serial < sObj.serial) {
+        alertBox.textContent = '⚠️ እባክዎ ትክክለኛ መነሻና መመለሻ ቀን ይምረጡ።';
+        alertBox.style.display = 'block';
+        return;
+      }
+
+      // Overlap validation
+      const booked = getBookedSerialSet(fy);
+      for (let s = sObj.serial; s <= eObj.serial; s++) {
+        if (booked.has(s)) {
+          const cal = buildFiscalCalendar(fy);
+          const conflictDay = cal.find(c => c.serial === s);
+          alertBox.textContent = `⛔ የቀን መደራረብ ተገኝቷል! ቀን ${conflictDay ? conflictDay.label : ''} ቀድሞ በሌላ ጉዞ ተይዟል።`;
+          alertBox.style.display = 'block';
+          return;
+        }
+      }
+
+      let dest = document.getElementById('mDest').value;
+      if (dest === '__CUSTOM__') {
+        dest = document.getElementById('mCustomDest').value.trim();
+        if (!dest) {
+          alertBox.textContent = '⚠️ እባክዎ የመዳረሻ ቦታውን ስም ይጻፉ።';
+          alertBox.style.display = 'block';
+          return;
+        }
+      }
+
+      const reason = document.getElementById('mReason').value.trim();
+      const rate = parseFloat(document.getElementById('mRate').value || '0');
+      const days = (eObj.serial - sObj.serial) + 1;
+      const total = days * rate;
+      const payment = document.getElementById('mPayment').value;
+      const isPending = payment.includes('ያል-ተወዳደቀ');
+      const docNo = document.getElementById('mDocNo').value.trim();
+      const note = document.getElementById('mNote').value.trim();
+
+      missions.push({
+        id: Date.now().toString(),
+        fy,
+        reason,
+        dest,
+        startDate: sObj.code,
+        endDate: eObj.code,
+        days,
+        rate,
+        total,
+        payment,
+        status: isPending ? 'ያል-ተወዳደቀ' : 'የተወዳደቀ',
+        docNo,
+        note
+      });
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(missions));
+      document.getElementById('missionForm').reset();
+      if (profile.defaultRate) document.getElementById('mRate').value = profile.defaultRate;
+      document.getElementById('mCustomDest').style.display = 'none';
+      populateDays('start');
+      populateDays('end');
+      renderAll();
+      switchTab('list');
+    }
+
+    function settleMission(id) {
+      const idx = missions.findIndex(m => m.id === id);
+      if (idx !== -1) {
+        missions[idx].status = 'የተወዳደቀ';
+        missions[idx].payment = missions[idx].payment.replace('(ያል-ተወዳደቀ)', '(የተወዳደቀ)');
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(missions));
+        renderAll();
+      }
+    }
+
+    function deleteMission(id) {
+      if (!confirm('ይህንን የሚሽን መዝገብ መሰረዝ ይፈልጋሉ?')) return;
+      missions = missions.filter(m => m.id !== id);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(missions));
+      populateDays('start');
+      populateDays('end');
+      renderAll();
+    }
+
+    function setListFilter(f) {
+      listFilter = f;
+      document.getElementById('chipAll').classList.toggle('active', f === 'ALL');
+      document.getElementById('chipPending').classList.toggle('active', f === 'PENDING');
+      document.getElementById('chipSettled').classList.toggle('active', f === 'SETTLED');
+      renderAll();
+    }
+
+    function filterPendingFromDash() {
+      setListFilter('PENDING');
+      switchTab('list');
+    }
+
+    function switchTab(name) {
+      ['dash', 'add', 'list', 'report'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('active', t === name);
+        document.getElementById('nav-' + t).classList.toggle('active', t === name);
+      });
+      if (name === 'add') {
+        populateDays('start');
+        populateDays('end');
+      }
+    }
+
+    function changeFiscalYear() {
+      initSelectors();
+      renderAll();
+    }
+
+    function renderMissionCard(m) {
+      const isPending = m.status === 'ያል-ተወዳደቀ';
+      return `
+        <div class="mission-item ${isPending ? 'pending' : ''}">
+          <div class="m-head">
+            <h3 class="m-title">${escapeHtml(m.reason)}</h3>
+            <span class="badge ${isPending ? 'badge-warn' : 'badge-ok'}">${m.status}</span>
+          </div>
+          <div class="m-meta">
+            📍 <b>መዳረሻ፡</b> ${escapeHtml(m.dest)}<br>
+            📅 <b>ቀን፡</b> ${m.startDate} እስከ ${m.endDate} (<b>${m.days} ቀን</b>)<br>
+            💰 <b>ክፍያ፡</b> ${m.total.toLocaleString('en-US', {minimumFractionDigits:2})} ብር (${m.rate} × ${m.days})<br>
+            💳 <b>አይነት፡</b> ${escapeHtml(m.payment)} ${m.docNo ? '| ሰነድ፡ <b>' + escapeHtml(m.docNo) + '</b>' : ''}
+            ${m.note ? '<br>📝 ' + escapeHtml(m.note) : ''}
+          </div>
+          <div class="m-actions">
+            ${isPending ? `<button class="btn btn-success btn-sm" onclick="settleMission('${m.id}')">✓ አወራርድ (Settle)</button>` : ''}
+            <button class="btn btn-danger btn-sm" onclick="deleteMission('${m.id}')">ሰርዝ</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      const fy = getSelectedFY();
+      const fyMissions = missions.filter(m => m.fy === fy);
+
+      // Profile header
+      const userHeader = document.getElementById('headerUserText');
+      if (profile.name) {
+        userHeader.textContent = `ተጠቃሚ፡ ${profile.name} ${profile.dept ? '(' + profile.dept + ')' : ''}`;
+        document.getElementById('welcomeBanner').style.display = 'none';
+      } else {
+        userHeader.textContent = 'ተጠቃሚ፡ ያልተሞላ (መገለጫ ይሙሉ)';
+        document.getElementById('welcomeBanner').style.display = 'block';
+      }
+
+      // KPIs
+      const totalTrips = fyMissions.length;
+      const totalDays = fyMissions.reduce((s, m) => s + m.days, 0);
+      const totalAmount = fyMissions.reduce((s, m) => s + m.total, 0);
+      const pendingAmount = fyMissions.filter(m => m.status === 'ያል-ተወዳደቀ').reduce((s, m) => s + m.total, 0);
+
+      document.getElementById('kpiTrips').textContent = `${totalTrips} ጉዞ`;
+      document.getElementById('kpiDays').textContent = `${totalDays} ቀን`;
+      document.getElementById('kpiTotal').textContent = `${totalAmount.toLocaleString('en-US', {minimumFractionDigits:2})} ብር`;
+      document.getElementById('kpiPending').textContent = `${pendingAmount.toLocaleString('en-US', {minimumFractionDigits:2})} ብር`;
+      document.getElementById('dashYearBadge').textContent = `${fy} ዓ.ም`;
+
+      // Recent list
+      const recentEl = document.getElementById('recentList');
+      if (fyMissions.length === 0) {
+        recentEl.innerHTML = `<div style="text-align:center; color:var(--muted); font-size:13px; padding:18px 0;">በ ${fy} ዓ.ም የተመዘገበ የመስክ ጉዞ የለም። «+ አዲስ ጉዞ» በመንካት ይጀምሩ።</div>`;
+      } else {
+        recentEl.innerHTML = fyMissions.slice().reverse().slice(0, 3).map(renderMissionCard).join('');
+      }
+
+      // Full filtered list
+      let filtered = fyMissions.slice().reverse();
+      if (listFilter === 'PENDING') filtered = filtered.filter(m => m.status === 'ያል-ተወዳደቀ');
+      if (listFilter === 'SETTLED') filtered = filtered.filter(m => m.status === 'የተወዳደቀ');
+
+      const listEl = document.getElementById('missionListContainer');
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="card" style="text-align:center; color:var(--muted); font-size:13px;">ምንም መዝገብ አልተገኘም።</div>`;
+      } else {
+        listEl.innerHTML = filtered.map(renderMissionCard).join('');
+      }
+
+      // Report table
+      document.getElementById('repOrg').textContent = profile.org || 'የመንግስት / የግል ተቋም የውሎ አበል ሪፖርት';
+      document.getElementById('repYear').textContent = `${fy} ዓ.ም`;
+      document.getElementById('repUser').textContent = `ሰራተኛ፡ ${profile.name || 'ያልተገለጸ'} | የሥራ ክፍል፡ ${profile.dept || 'ያልተገለጸ'}`;
+      document.getElementById('repSummaryText').textContent = `ጠቅላላ ጉዞ፡ ${totalTrips} | ጠቅላላ ቀናት፡ ${totalDays} | ጠቅላላ ወጪ፡ ${totalAmount.toLocaleString('en-US', {minimumFractionDigits:2})} ብር | ያልተወዳደቀ ቀሪ፡ ${pendingAmount.toLocaleString('en-US', {minimumFractionDigits:2})} ብር`;
+
+      const tbody = document.getElementById('reportTableBody');
+      if (fyMissions.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#64748b;">በዚህ በጀት ዓመት የተመዘገበ ዳታ የለም</td></tr>`;
+      } else {
+        tbody.innerHTML = fyMissions.map((m, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${escapeHtml(m.reason)}</td>
+            <td>${escapeHtml(m.dest)}</td>
+            <td>${m.startDate} - ${m.endDate}</td>
+            <td>${m.days}</td>
+            <td>${m.rate.toFixed(2)}</td>
+            <td>${m.total.toFixed(2)}</td>
+            <td>${m.status}</td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    // Profile Modal
+    function openProfileModal() {
+      document.getElementById('profName').value = profile.name || '';
+      document.getElementById('profOrg').value = profile.org || '';
+      document.getElementById('profDept').value = profile.dept || '';
+      document.getElementById('profDefaultRate').value = profile.defaultRate || '';
+      document.getElementById('profileModal').classList.add('open');
+    }
+    function closeProfileModal() {
+      document.getElementById('profileModal').classList.remove('open');
+    }
+    function saveProfile() {
+      profile = {
+        name: document.getElementById('profName').value.trim(),
+        org: document.getElementById('profOrg').value.trim(),
+        dept: document.getElementById('profDept').value.trim(),
+        defaultRate: document.getElementById('profDefaultRate').value.trim()
+      };
+      localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+      if (profile.defaultRate) document.getElementById('mRate').value = profile.defaultRate;
+      closeProfileModal();
+      renderAll();
+    }
+
+    // Exports & Backup
+    function exportCSV() {
+      const fy = getSelectedFY();
+      const fyMissions = missions.filter(m => m.fy === fy);
+      if (fyMissions.length === 0) { alert('ለማውረድ የተመዘገበ ዳታ የለም።'); return; }
+      const headers = ['ተ.ቁ', 'በጀት ዓመት', 'የጉዞ ምክንያት', 'መዳረሻ', 'መነሻ ቀን', 'መመለሻ ቀን', 'የቀን ብዛት', 'የቀን ተመን', 'ጠቅላላ ክፍያ', 'የክፍያ አይነት', 'ሁኔታ', 'ሰነድ ቁጥር', 'ምርመራ'];
+      const rows = fyMissions.map((m, i) => [
+        i + 1, m.fy, `"${m.reason.replace(/"/g,'""')}"`, `"${m.dest.replace(/"/g,'""')}"`,
+        m.startDate, m.endDate, m.days, m.rate, m.total, `"${m.payment}"`, m.status, `"${m.docNo}"`, `"${m.note}"`
+      ]);
+      const csv = '﻿' + [headers.join(','), ...rows.map(r => r.join(','))].join('
+');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `የውሎ_አበል_ሪፖርት_${fy.replace('/','-')}.csv`;
+      a.click();
+    }
+
+    function downloadBackup() {
+      const payload = { exportedAt: new Date().toISOString(), profile, missions };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `mission_allowance_backup_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+    }
+
+    function restoreBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (Array.isArray(data.missions)) {
+            missions = data.missions;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(missions));
+          }
+          if (data.profile) {
+            profile = data.profile;
+            localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+          }
+          populateDays('start');
+          populateDays('end');
+          renderAll();
+          alert('✅ ባክአፕ በተሳካ ሁኔታ ተመልሷል!');
+        } catch {
+          alert('⚠️ ልክ ያልሆነ የባክአፕ ፋይል ነው።');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function loadDemoData() {
+      const fy = getSelectedFY();
+      const baseYear = getStartYearNum(fy);
+      if (missions.some(m => m.fy === fy)) {
+        alert('በዚህ በጀት ዓመት ውስጥ ቀድሞ ዳታ ስላለ ናሙና አልተጫነም።');
+        return;
+      }
+      missions.push(
+        {
+          id: 'demo1_' + Date.now(),
+          fy,
+          reason: 'የመስክ ቴክኒካል ድጋፍና ጥገና (ናሙና)',
+          dest: '2. ሐመር ወረዳ (ዲመካ / ቱርሚ)',
+          startDate: `1-12-${baseYear}`,
+          endDate: `8-12-${baseYear}`,
+          days: 8,
+          rate: 1418,
+          total: 11344,
+          payment: 'በቼክ የተከፈለ (ቅድመ ክፍያ 4211) - (ያል-ተወዳደቀ)',
+          status: 'ያል-ተወዳደቀ',
+          docNo: 'PV-1042',
+          note: 'የመሞከሪያ ናሙና መረጃ'
+        },
+        {
+          id: 'demo2_' + Date.now(),
+          fy,
+          reason: 'የሩብ ዓመት የስራ ግምገማ ስብሰባ (ናሙና)',
+          dest: 'አርባ ምንጭ (ደቡብ ኢትዮጵያ ክልል)',
+          startDate: `5-01-${baseYear + 1}`,
+          endDate: `10-01-${baseYear + 1}`,
+          days: 6,
+          rate: 1418,
+          total: 8508,
+          payment: 'በቼክ የተከፈለ (በሞተ 6231) - (የተወዳደቀ)',
+          status: 'የተወዳደቀ',
+          docNo: 'CHK-8821',
+          note: 'ተወራርዷል'
+        }
+      );
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(missions));
+      populateDays('start');
+      populateDays('end');
+      renderAll();
+    }
+
+    function clearCurrentYearData() {
+      const fy = getSelectedFY();
+      if (!confirm(`በ ${fy} ዓ.ም ውስጥ ያሉትን መረጃዎች በሙሉ ማጥፋት ይፈልጋሉ?`)) return;
+      missions = missions.filter(m => m.fy !== fy);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(missions));
+      populateDays('start');
+      populateDays('end');
+      renderAll();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+    }
+
+    // Initialize
+    initSelectors();
+    if (profile.defaultRate) document.getElementById('mRate').value = profile.defaultRate;
+    renderAll();
+  </script>
+</body>
+</html>
