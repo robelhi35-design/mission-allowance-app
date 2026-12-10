@@ -1,11 +1,12 @@
-const CACHE_NAME = 'mission-allowance-pwa-v5-0';
+const CACHE_NAME = 'mission-allowance-pwa-v6-1';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  './apple-touch-icon.png'
+  './apple-touch-icon.png',
+  './telegram-qr.png'
 ];
 
 self.addEventListener('install', (event) => {
