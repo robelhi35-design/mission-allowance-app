@@ -8,8 +8,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>የመስክ ጉዞ እና የውሎ አበል መከታተያ Pro (2018–2028 ዓ.ም)</title>
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="icon.svg" />
-  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -18,172 +18,358 @@
       --primary: #1e3a8a;
       --primary-light: #2563eb;
       --accent: #0ea5e9;
-      --bg: #f1f5f9;
+      --bg: #eef2f6;
       --card: #ffffff;
       --text: #0f172a;
       --muted: #64748b;
-      --border: #e2e8f0;
+      --border: #dbe3ee;
       --success: #059669;
       --success-bg: #d1fae5;
       --warning: #d97706;
       --warning-bg: #fef3c7;
       --danger: #dc2626;
       --danger-bg: #fee2e2;
-      --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
     }
     body.dark {
-      --primary: #3b82f6;
-      --primary-light: #60a5fa;
-      --bg: #0b1120;
-      --card: #1e293b;
+      --primary: #60a5fa;
+      --primary-light: #3b82f6;
+      --bg: #090e1a;
+      --card: #151f32;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --border: #334155;
-      --success-bg: rgba(5, 150, 105, 0.2);
-      --warning-bg: rgba(217, 119, 6, 0.22);
-      --danger-bg: rgba(220, 38, 38, 0.22);
-      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      --border: #28354d;
+      --success-bg: rgba(5, 150, 105, 0.22);
+      --warning-bg: rgba(217, 119, 6, 0.24);
+      --danger-bg: rgba(220, 38, 38, 0.24);
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
     }
     * { box-sizing: border-box; font-family: 'Noto Sans Ethiopic', system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 92px; transition: background 0.2s, color 0.2s; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 94px; transition: background 0.25s, color 0.25s; }
 
-    /* Top App Bar */
+    /* PIN Lock Screen */
+    .pin-overlay {
+      position: fixed; inset: 0; z-index: 9999;
+      background: linear-gradient(135deg, #0b132b 0%, #1e3a8a 60%, #2563eb 100%);
+      color: #fff; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 24px;
+    }
+    .pin-overlay.active { display: flex; }
+    .pin-dots { display: flex; gap: 14px; margin: 18px 0 24px 0; }
+    .pin-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #93c5fd; background: transparent; transition: 0.15s; }
+    .pin-dot.filled { background: #fff; border-color: #fff; transform: scale(1.15); }
+    .pin-keypad { display: grid; grid-template-columns: repeat(3, 72px); gap: 12px; }
+    .pin-key {
+      height: 58px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(255,255,255,0.12); color: #fff; font-size: 20px; font-weight: 800; cursor: pointer;
+    }
+    .pin-key:active { background: rgba(255,255,255,0.3); transform: scale(0.95); }
+
+    /* Top App Header */
     .app-header {
-      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 65%, #1d4ed8 100%);
+      background: linear-gradient(135deg, #0b132b 0%, #1e3a8a 58%, #2563eb 100%);
       color: #fff;
       padding: 13px 15px;
       position: sticky;
       top: 0;
       z-index: 40;
-      box-shadow: 0 3px 12px rgba(0,0,0,0.18);
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.24);
     }
-    .header-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .app-title { font-size: 15.5px; font-weight: 800; margin: 0; letter-spacing: -0.2px; }
+    .header-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .brand-wrap { display: flex; align-items: center; gap: 10px; }
+    .brand-icon { width: 40px; height: 40px; border-radius: 11px; border: 1.5px solid rgba(255,255,255,0.5); object-fit: cover; box-shadow: 0 2px 8px rgba(0,0,0,0.28); }
+    .app-title { font-size: 15px; font-weight: 800; margin: 0; letter-spacing: -0.2px; }
     .header-actions { display: flex; align-items: center; gap: 6px; }
     .icon-pill {
       background: rgba(255,255,255,0.16);
-      border: 1px solid rgba(255,255,255,0.28);
+      border: 1px solid rgba(255,255,255,0.3);
       color: #fff;
-      padding: 5px 10px;
-      border-radius: 20px;
+      padding: 6px 11px;
+      border-radius: 999px;
       font-size: 11.5px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
+      transition: transform 0.15s, background 0.2s;
     }
+    .icon-pill:active { transform: scale(0.95); }
     .status-dot {
       display: inline-flex; align-items: center; gap: 4px;
-      font-size: 10.5px; padding: 3px 8px; border-radius: 12px;
-      background: rgba(16, 185, 129, 0.22); color: #a7f3d0; font-weight: 700;
+      font-size: 10px; padding: 2px 8px; border-radius: 999px;
+      background: rgba(16, 185, 129, 0.24); color: #a7f3d0; font-weight: 700;
     }
-    .status-dot.offline { background: rgba(245, 158, 11, 0.25); color: #fde68a; }
+    .status-dot.offline { background: rgba(245, 158, 11, 0.26); color: #fde68a; }
 
     .year-bar {
-      margin-top: 9px;
+      margin-top: 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: rgba(15, 23, 42, 0.32);
-      padding: 6px 10px;
-      border-radius: 10px;
+      background: rgba(9, 14, 26, 0.34);
+      padding: 6px 11px;
+      border-radius: 12px;
       gap: 8px;
+      border: 1px solid rgba(255,255,255,0.14);
     }
-    .year-bar label { font-size: 11.5px; color: #dbeafe; font-weight: 600; }
+    .year-bar label { font-size: 11.5px; color: #dbeafe; font-weight: 700; }
     .year-bar select {
       background: #fff;
       color: #1e3a8a;
       border: none;
-      border-radius: 8px;
-      padding: 5px 10px;
-      font-weight: 700;
+      border-radius: 9px;
+      padding: 5px 11px;
+      font-weight: 800;
       font-size: 12.5px;
+      cursor: pointer;
     }
 
-    /* Reminder Banner at Top of Screen */
-    .reminder-banner {
-      background: linear-gradient(90deg, #b45309, #dc2626);
+    /* Update Toast Banner */
+    .update-toast {
+      background: linear-gradient(90deg, #059669, #0d9488);
       color: #fff;
-      padding: 11px 14px;
+      padding: 10px 14px;
       margin: 10px auto 0 auto;
       max-width: 720px;
       border-radius: 12px;
-      box-shadow: 0 4px 14px rgba(220, 38, 38, 0.28);
+      font-size: 12px;
+      font-weight: 700;
       display: none;
-      animation: slideDown 0.3s ease;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 4px 14px rgba(5, 150, 105, 0.3);
     }
-    @keyframes slideDown { from { transform: translateY(-10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-    .rem-title { font-weight: 800; font-size: 13px; display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
-    .rem-body { font-size: 12px; line-height: 1.5; opacity: 0.96; }
-    .rem-actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+
+    /* Smart Notification Banner */
+    .reminder-banner {
+      background: linear-gradient(135deg, #b45309 0%, #dc2626 100%);
+      color: #fff;
+      padding: 12px 14px;
+      margin: 10px auto 0 auto;
+      max-width: 720px;
+      border-radius: 14px;
+      box-shadow: 0 6px 18px rgba(220, 38, 38, 0.28);
+      display: none;
+      animation: slideDown 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes slideDown { from { transform: translateY(-12px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    @keyframes fadeUp { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .rem-title { font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
+    .rem-body { font-size: 12px; line-height: 1.55; opacity: 0.98; }
+    .rem-actions { display: flex; gap: 8px; margin-top: 9px; flex-wrap: wrap; }
     .rem-btn {
-      border: none; border-radius: 8px; padding: 6px 11px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+      border: none; border-radius: 9px; padding: 6px 12px; font-size: 11.5px; font-weight: 700; cursor: pointer;
     }
     .rem-btn-white { background: #fff; color: #b91c1c; }
-    .rem-btn-ghost { background: rgba(255,255,255,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.4); }
+    .rem-btn-ghost { background: rgba(255,255,255,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.45); }
 
     /* Container & Views */
     .container { max-width: 720px; margin: 0 auto; padding: 12px 14px; }
-    .tab-view { display: none; }
+    .tab-view { display: none; animation: fadeUp 0.25s ease; }
     .tab-view.active { display: block; }
 
-    /* KPI Grid */
-    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+    /* Hero Executive Banner on Dashboard */
+    .hero-dash-card {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 60%, #0ea5e9 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.22);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-dash-card::after {
+      content: "";
+      position: absolute;
+      right: -24px; top: -24px;
+      width: 110px; height: 110px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.1);
+    }
+    .hero-top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .hero-label { font-size: 11.5px; color: #dbeafe; font-weight: 600; }
+    .hero-big-val { font-size: 24px; font-weight: 800; margin-top: 2px; letter-spacing: -0.4px; }
+    .hero-sub-pill {
+      background: rgba(255,255,255,0.18);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      backdrop-filter: blur(4px);
+    }
+
+    /* Active Mission Banner */
+    .active-trip-banner {
+      background: linear-gradient(90deg, #059669, #10b981);
+      color: #fff;
+      padding: 11px 14px;
+      border-radius: 14px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: none;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.24);
+    }
+
+    /* Animated KPI Grid */
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-bottom: 12px; }
+    @media (max-width: 420px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
     .kpi-card {
       background: var(--card);
-      border-radius: 14px;
-      padding: 12px 14px;
+      border-radius: var(--radius);
+      padding: 12px;
       border: 1px solid var(--border);
       box-shadow: var(--shadow);
+      transition: transform 0.2s, box-shadow 0.2s;
     }
-    .kpi-label { font-size: 11.5px; color: var(--muted); font-weight: 600; }
-    .kpi-val { font-size: 17.5px; font-weight: 800; margin-top: 4px; color: var(--primary); }
+    .kpi-card:hover { transform: translateY(-2px); }
+    .kpi-icon-badge {
+      width: 30px; height: 30px; border-radius: 9px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 15px; margin-bottom: 6px;
+      background: rgba(37, 99, 235, 0.12);
+    }
+    .kpi-label { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .kpi-val { font-size: 15.5px; font-weight: 800; margin-top: 3px; color: var(--primary); }
     .kpi-card.warn { border-color: #f59e0b; background: var(--warning-bg); }
     .kpi-card.warn .kpi-val { color: var(--warning); }
     .kpi-card.ok { border-color: #10b981; background: var(--success-bg); }
     .kpi-card.ok .kpi-val { color: var(--success); }
 
-    /* Cards & Buttons */
+    /* Visual Chart & Progress Card */
+    .chart-grid { display: grid; grid-template-columns: 110px 1fr; gap: 14px; align-items: center; }
+    .donut-wrap { position: relative; width: 104px; height: 104px; margin: 0 auto; }
+    .donut-svg { width: 104px; height: 104px; transform: rotate(-90deg); }
+    .donut-bg { fill: none; stroke: var(--border); stroke-width: 11; }
+    .donut-fg { fill: none; stroke: #10b981; stroke-width: 11; stroke-linecap: round; transition: stroke-dashoffset 0.7s ease; }
+    .donut-center {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; font-weight: 800; font-size: 15px; color: var(--text);
+    }
+    .donut-center small { font-size: 9.5px; color: var(--muted); font-weight: 600; }
+
+    /* Cards & Modern Buttons */
     .card {
       background: var(--card);
-      border-radius: 14px;
-      padding: 14px;
+      border-radius: var(--radius);
+      padding: 15px;
       border: 1px solid var(--border);
       margin-bottom: 12px;
       box-shadow: var(--shadow);
     }
-    .card-title { font-size: 14.5px; font-weight: 700; margin: 0 0 10px 0; color: var(--primary); display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .card-title { font-size: 14.5px; font-weight: 800; margin: 0 0 11px 0; color: var(--primary); display: flex; justify-content: space-between; align-items: center; gap: 6px; }
     .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 10px 14px; border-radius: 10px; border: none;
-      font-weight: 700; font-size: 13px; cursor: pointer; transition: 0.15s; touch-action: manipulation;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 11px 15px; border-radius: 12px; border: none;
+      font-weight: 700; font-size: 13px; cursor: pointer;
+      transition: transform 0.14s, box-shadow 0.2s, filter 0.2s;
+      touch-action: manipulation;
+      letter-spacing: 0.1px;
     }
-    .btn-primary { background: #2563eb; color: #fff; width: 100%; }
-    .btn-primary:active { transform: scale(0.98); }
-    .btn-success { background: #059669; color: #fff; }
-    .btn-outline { background: var(--card); color: var(--text); border: 1px solid var(--border); }
-    .btn-danger { background: var(--danger-bg); color: var(--danger); }
-    .btn-sm { padding: 6px 10px; font-size: 11.5px; border-radius: 8px; }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+      color: #fff; width: 100%;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+    }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-success {
+      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
+    }
+    .btn-amber {
+      background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.25);
+    }
+    .btn-outline {
+      background: var(--card); color: var(--text);
+      border: 1.5px solid var(--border);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .btn-outline:hover { border-color: var(--primary-light); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); border: 1px solid rgba(220, 38, 38, 0.2); }
+    .btn-sm { padding: 7px 11px; font-size: 11.5px; border-radius: 9px; }
 
-    /* Forms */
-    .form-group { margin-bottom: 11px; }
-    .form-group label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: var(--text); }
+    /* Forms & Interactive Visual Pickers */
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 5px; color: var(--text); }
     .form-control {
-      width: 100%; padding: 10px 11px; border: 1px solid var(--border);
-      border-radius: 10px; font-size: 13.5px; background: var(--card); color: var(--text);
+      width: 100%; padding: 10px 12px; border: 1.5px solid var(--border);
+      border-radius: 11px; font-size: 13.5px; background: var(--card); color: var(--text);
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
-    .form-control:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.15); }
+    .form-control:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.16); }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    @media (max-width: 480px) { .row-3 { grid-template-columns: 1fr 1fr; } }
+
+    /* Modern Destination Selector + Editable Text Field */
+    .dest-combo-box {
+      background: rgba(37, 99, 235, 0.04);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .dest-quick-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 6px; }
+    .dest-pill {
+      padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      cursor: pointer; white-space: nowrap; transition: 0.15s;
+    }
+    .dest-pill:hover, .dest-pill.active { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
+
+    /* Modern Visual Month & Day Pill Grid Picker */
+    .date-picker-card {
+      background: rgba(15, 23, 42, 0.025);
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .month-scroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; }
+    .month-chip {
+      padding: 6px 11px; border-radius: 10px; font-size: 11.5px; font-weight: 700;
+      background: var(--card); border: 1.5px solid var(--border); color: var(--text);
+      cursor: pointer; white-space: nowrap; transition: 0.15s;
+    }
+    .month-chip.selected { background: #1e3a8a; color: #fff; border-color: #1e3a8a; box-shadow: 0 2px 8px rgba(30,58,138,0.25); }
+    .day-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+    .day-cell {
+      padding: 7px 2px; border-radius: 8px; font-size: 12px; font-weight: 700;
+      text-align: center; border: 1px solid var(--border); background: var(--card); color: var(--text);
+      cursor: pointer; transition: 0.12s;
+    }
+    .day-cell.selected { background: #2563eb; color: #fff; border-color: #2563eb; transform: scale(1.04); }
+    .day-cell.booked { background: var(--danger-bg); color: var(--danger); border-color: rgba(220,38,38,0.3); text-decoration: line-through; opacity: 0.78; }
+
+    /* Visual 13-Month Year Calendar Grid */
+    .year-cal-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (max-width: 520px) { .year-cal-grid { grid-template-columns: 1fr; } }
+    .mini-month-card {
+      border: 1px solid var(--border); border-radius: 12px; padding: 9px; background: var(--bg);
+    }
+    .mini-month-title { font-size: 12px; font-weight: 800; color: var(--primary); margin-bottom: 6px; text-align: center; }
+    .mini-days-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+    .mini-day {
+      font-size: 10px; font-weight: 700; text-align: center; padding: 4px 1px; border-radius: 5px;
+      background: var(--success-bg); color: var(--success);
+    }
+    .mini-day.taken { background: var(--danger); color: #fff; cursor: pointer; }
 
     /* Side-by-Side Note & Attachments Box */
     .note-attach-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
     @media (max-width: 520px) { .note-attach-grid { grid-template-columns: 1fr; } }
     .upload-box {
       border: 1.5px dashed #3b82f6;
-      border-radius: 10px;
-      padding: 10px;
+      border-radius: 11px;
+      padding: 11px;
       text-align: center;
-      background: rgba(59, 130, 246, 0.05);
+      background: rgba(59, 130, 246, 0.06);
       cursor: pointer;
+      display: block;
     }
     .file-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .file-chip {
@@ -195,7 +381,7 @@
     /* Mission Cards */
     .mission-item {
       background: var(--card);
-      border-radius: 14px;
+      border-radius: var(--radius);
       padding: 13px;
       border: 1px solid var(--border);
       border-left: 5px solid #059669;
@@ -205,20 +391,20 @@
     .mission-item.pending { border-left-color: #d97706; }
     .mission-item.overdue { border-left-color: #dc2626; }
     .m-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .m-title { font-weight: 700; font-size: 14px; margin: 0; }
-    .badge { padding: 3px 8px; border-radius: 20px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .m-title { font-weight: 800; font-size: 14px; margin: 0; }
+    .badge { padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
     .badge-ok { background: var(--success-bg); color: var(--success); }
     .badge-warn { background: var(--warning-bg); color: var(--warning); }
     .badge-danger { background: var(--danger-bg); color: var(--danger); }
-    .m-meta { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.6; }
-    .m-actions { display: flex; gap: 7px; margin-top: 10px; flex-wrap: wrap; }
+    .m-meta { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.65; }
+    .m-actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
 
     /* Filter Chips & Search */
     .search-bar { margin-bottom: 10px; }
     .chips { display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; padding-bottom: 2px; }
     .chip {
-      padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;
-      border: 1px solid var(--border); background: var(--card); color: var(--text); cursor: pointer; white-space: nowrap;
+      padding: 7px 13px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      border: 1.5px solid var(--border); background: var(--card); color: var(--text); cursor: pointer; white-space: nowrap;
     }
     .chip.active { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
 
@@ -227,7 +413,7 @@
       position: fixed; bottom: 0; left: 0; right: 0;
       background: var(--card); border-top: 1px solid var(--border);
       display: grid; grid-template-columns: repeat(5, 1fr);
-      padding: 6px 2px; z-index: 50; box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+      padding: 6px 2px; z-index: 50; box-shadow: 0 -4px 14px rgba(0,0,0,0.06);
     }
     .nav-btn {
       background: none; border: none; display: flex; flex-direction: column;
@@ -239,17 +425,19 @@
 
     /* Modal */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15,23,42,0.65);
+      position: fixed; inset: 0; background: rgba(9, 14, 26, 0.68);
       display: none; align-items: center; justify-content: center; padding: 14px; z-index: 100;
+      backdrop-filter: blur(2px);
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      background: var(--card); color: var(--text); border-radius: 16px;
-      width: 100%; max-width: 520px; padding: 18px; max-height: 90vh; overflow-y: auto;
+      background: var(--card); color: var(--text); border-radius: 18px;
+      width: 100%; max-width: 540px; padding: 18px; max-height: 90vh; overflow-y: auto;
       border: 1px solid var(--border);
+      box-shadow: 0 18px 40px rgba(0,0,0,0.3);
     }
 
-    .alert { padding: 10px 12px; border-radius: 10px; font-size: 12px; margin-bottom: 10px; font-weight: 600; line-height: 1.5; }
+    .alert { padding: 10px 12px; border-radius: 11px; font-size: 12px; margin-bottom: 10px; font-weight: 600; line-height: 1.5; }
     .alert-danger { background: var(--danger-bg); color: var(--danger); border: 1px solid #fecaca; }
     .alert-info { background: rgba(37, 99, 235, 0.1); color: #2563eb; border: 1px solid rgba(37, 99, 235, 0.25); }
 
@@ -261,35 +449,73 @@
       padding: 14px 10px 24px 10px;
       border-top: 1px solid var(--border);
       margin-top: 18px;
-      line-height: 1.7;
+      line-height: 1.75;
     }
-    .dev-footer a { color: var(--primary); text-decoration: none; font-weight: 600; }
+    .dev-footer a { color: var(--primary); text-decoration: none; font-weight: 700; }
 
-    /* Progress Bar */
-    .progress-track { height: 10px; background: var(--border); border-radius: 99px; overflow: hidden; margin-top: 6px; }
-    .progress-fill { height: 100%; background: linear-gradient(90deg, #059669, #10b981); transition: width 0.3s; }
-
+    /* 1-Page Printout Report Styling */
     @media print {
-      .app-header, .bottom-nav, .no-print, .reminder-banner { display: none !important; }
-      body { background: #fff !important; color: #000 !important; padding: 0; }
+      @page { size: A4 portrait; margin: 8mm; }
+      .app-header, .bottom-nav, .no-print, .reminder-banner, .update-toast, .modal-backdrop, .pin-overlay { display: none !important; }
+      body { background: #fff !important; color: #000 !important; padding: 0 !important; margin: 0 !important; }
+      .container { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
       .tab-view { display: none !important; }
       #tab-report { display: block !important; }
-      .card { border: 1px solid #999; box-shadow: none; background: #fff !important; color: #000 !important; }
+      .card { border: 1px solid #64748b !important; box-shadow: none !important; background: #fff !important; color: #000 !important; padding: 10px !important; page-break-inside: avoid; }
+      table { font-size: 10.5px !important; }
+      th, td { border: 1px solid #475569 !important; padding: 5px !important; color: #000 !important; }
+      th { background: #e2e8f0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
     table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
     th, td { border: 1px solid var(--border); padding: 6px; text-align: left; }
     th { background: rgba(30, 58, 138, 0.08); font-weight: 700; }
+
+    .select-trip-row {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 10px; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 7px; cursor: pointer;
+    }
+    .select-trip-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: #2563eb; }
   </style>
 </head>
 <body>
 
+  <!-- OPTIONAL 4-DIGIT PIN LOCK OVERLAY -->
+  <div id="pinLockOverlay" class="pin-overlay">
+    <img src="icon-192.png" alt="Logo" style="width:64px; height:64px; border-radius:16px; border:2px solid rgba(255,255,255,0.4); margin-bottom:10px;" />
+    <div style="font-size:16px; font-weight:800;">የውሎ አበል መከታተያ ተቆልፏል 🔒</div>
+    <div id="pinPromptMsg" style="font-size:12px; color:#bfdbfe; margin-top:4px;">ባለ 4 አሃዝ የይለፍ ቃል (PIN) ያስገቡ</div>
+    <div class="pin-dots">
+      <div class="pin-dot" id="pdot0"></div>
+      <div class="pin-dot" id="pdot1"></div>
+      <div class="pin-dot" id="pdot2"></div>
+      <div class="pin-dot" id="pdot3"></div>
+    </div>
+    <div class="pin-keypad">
+      <button type="button" class="pin-key" onclick="pressPinKey('1')">1</button>
+      <button type="button" class="pin-key" onclick="pressPinKey('2')">2</button>
+      <button type="button" class="pin-key" onclick="pressPinKey('3')">3</button>
+      <button type="button" class="pin-key" onclick="pressPinKey('4')">4</button>
+      <button type="button" class="pin-key" onclick="pressPinKey('5')">5</button>
+      <button type="button" class="pin-key" onclick="pressPinKey('6')">6</button>
+      <button type="button" class="pin-key" onclick="pressPinKey('7')">7</button>
+      <button type="button" class="pin-key" onclick="pressPinKey('8')">8</button>
+      <button type="button" class="pin-key" onclick="pressPinKey('9')">9</button>
+      <button type="button" class="pin-key" style="font-size:13px;" onclick="clearPinInput()">አጥፋ</button>
+      <button type="button" class="pin-key" onclick="pressPinKey('0')">0</button>
+      <button type="button" class="pin-key" style="font-size:14px;" onclick="backspacePin()">⌫</button>
+    </div>
+  </div>
+
   <header class="app-header">
     <div class="header-top">
-      <div>
-        <h1 class="app-title">የመስክ ጉዞ እና የውሎ አበል መከታተያ</h1>
-        <div style="display:flex; align-items:center; gap:6px; margin-top:3px; flex-wrap:wrap;">
-          <span id="headerUserText" style="font-size:11px; color:#dbeafe;">ተጠቃሚ፡ ያልተሞላ</span>
-          <span id="netStatusBadge" class="status-dot">● Offline ዝግጁ</span>
+      <div class="brand-wrap">
+        <img src="icon-192.png" alt="Per Diem Icon" class="brand-icon" />
+        <div>
+          <h1 class="app-title">የመስክ ጉዞ እና የውሎ አበል መከታተያ</h1>
+          <div style="display:flex; align-items:center; gap:6px; margin-top:2px; flex-wrap:wrap;">
+            <span id="headerUserText" style="font-size:11px; color:#dbeafe;">ተጠቃሚ፡ ያልተሞላ</span>
+            <span id="netStatusBadge" class="status-dot">● Offline ዝግጁ</span>
+          </div>
         </div>
       </div>
       <div class="header-actions">
@@ -303,14 +529,21 @@
     </div>
   </header>
 
-  <!-- SMART REMINDER NOTIFICATION BANNER -->
+  <!-- UPDATE VERSION CONFIRMATION & SYSTEM NOTIFICATION BANNER -->
   <div class="container" style="padding-bottom:0;">
+    <div id="updateToast" class="update-toast">
+      <span>✨ አፑ ወደ አዲሱ ስሪት (v5.0) ዘምኗል፤ የቀድሞ ዳታዎ በሙሉ ተጠብቋል!</span>
+      <button type="button" onclick="document.getElementById('updateToast').style.display='none'" style="background:rgba(255,255,255,0.22);border:none;color:#fff;border-radius:6px;padding:3px 8px;cursor:pointer;font-weight:700;">✕</button>
+    </div>
+
     <div id="reminderBanner" class="reminder-banner">
-      <div class="rem-title">🔔 የውሎ አበል ማወራረጃ ማስታወሻ (Reminder)</div>
+      <div class="rem-title">
+        <span>🔔 የውሎ አበል ማወራረጃ ማስታወሻ (Notification)</span>
+      </div>
       <div class="rem-body" id="reminderText"></div>
       <div class="rem-actions">
         <button type="button" class="rem-btn rem-btn-white" onclick="viewPendingFromReminder()">ያልተወዳደቁትን እይ</button>
-        <button type="button" class="rem-btn rem-btn-ghost" onclick="snoozeReminder2Hours()">ከ2 ሰዓት በኋላ አስታውሰኝ</button>
+        <button type="button" class="rem-btn rem-btn-ghost" onclick="snoozeReminderUntilTomorrow()">ነገ አስታውሰኝ (Snooze)</button>
         <button type="button" class="rem-btn rem-btn-ghost" onclick="dismissReminderForever()">ሙሉ በሙሉ አታሳየኝ</button>
       </div>
     </div>
@@ -320,96 +553,128 @@
     <!-- TAB 1: DASHBOARD -->
     <section id="tab-dash" class="tab-view active">
       <div id="welcomeBanner" class="alert alert-info" style="display:none;">
-        👋 እንኳን ደህና መጡ! ይህ አፕ ለማንኛውም ሰራተኛ ክፍት ነው። በመጀመሪያ <b>«መገለጫ ✎»</b> የሚለውን በመንካት ስምዎን፣ መስሪያ ቤትዎንና <b>የዛሬውን የኢትዮጵያ ቀን</b> ያስተካክሉ።
+        👋 እንኳን ደህና መጡ! ይህ አፕ ለማንኛውም ሰራተኛ ክፍት ነው። በመጀመሪያ <b>«መገለጫ ✎»</b> የሚለውን በመንካት ስምዎንና መስሪያ ቤትዎን ያስገቡ።
       </div>
 
+      <!-- Live Active Field Trip Indicator -->
+      <div id="activeTripBanner" class="active-trip-banner"></div>
+
+      <!-- Executive Hero Summary Card -->
+      <div class="hero-dash-card">
+        <div class="hero-top-row">
+          <div>
+            <div class="hero-label">ጠቅላላ የውሎ አበል እና ተጨማሪ ወጪ (<span id="heroYearLabel">2018/2019 ዓ.ም</span>)</div>
+            <div class="hero-big-val" id="kpiTotal">0.00 ብር</div>
+          </div>
+          <span class="hero-sub-pill" id="todayEthDisplay">ዛሬ፡ -</span>
+        </div>
+        <div style="display:flex; gap:14px; margin-top:12px; font-size:12px; color:#e0f2fe; font-weight:600; flex-wrap:wrap;">
+          <span>✅ የተወራረደ፡ <b id="heroSettledAmt" style="color:#fff;">0.00 ብር</b></span>
+          <span>⚠️ ያልተወራረደ፡ <b id="kpiPending" style="color:#fde68a;">0.00 ብር</b></span>
+        </div>
+      </div>
+
+      <!-- Animated 3-Card KPI Grid -->
       <div class="kpi-grid">
         <div class="kpi-card">
-          <div class="kpi-label">ጠቅላላ የሚሽን ብዛት</div>
+          <div class="kpi-icon-badge">🧭</div>
+          <div class="kpi-label">የሚሽን ብዛት</div>
           <div class="kpi-val" id="kpiTrips">0 ጉዞ</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">ጠቅላላ የመስክ ቀናት</div>
+          <div class="kpi-icon-badge">📅</div>
+          <div class="kpi-label">የመስክ ቀናት</div>
           <div class="kpi-val" id="kpiDays">0 ቀን</div>
         </div>
         <div class="kpi-card ok">
-          <div class="kpi-label">ጠቅላላ አበል ወጪ</div>
-          <div class="kpi-val" id="kpiTotal">0.00 ብር</div>
-        </div>
-        <div class="kpi-card warn">
-          <div class="kpi-label">ያልተወዳደቀ ቀሪ ሂሳብ</div>
-          <div class="kpi-val" id="kpiPending">0.00 ብር</div>
+          <div class="kpi-icon-badge" style="background:rgba(5,150,105,0.16);">📊</div>
+          <div class="kpi-label">የማወራረድ ምጣኔ</div>
+          <div class="kpi-val" id="kpiRatePct">100%</div>
         </div>
       </div>
 
-      <!-- Settlement Progress Bar -->
+      <!-- Animated Donut Chart & Settlement Analytics -->
       <div class="card">
         <div class="card-title">
-          <span>የሂሳብ ማወራረድ አፈጻጸም (Settlement Rate)</span>
-          <span id="settlementPctText" style="font-size:12px; color:var(--success);">100%</span>
+          <span>የሂሳብ ማወራረድ ትንተና (Live Analytics)</span>
+          <span id="dashYearBadge" style="font-size:11.5px; color:var(--muted);">2018/2019 ዓ.ም</span>
         </div>
-        <div class="progress-track">
-          <div class="progress-fill" id="settlementProgressFill" style="width:100%;"></div>
-        </div>
-        <div style="font-size:11.5px; color:var(--muted); margin-top:6px;" id="todayEthDisplay">
-          የዛሬ ቀን (ኢትዮጵያ)፡ -
+        <div class="chart-grid">
+          <div class="donut-wrap">
+            <svg class="donut-svg" viewBox="0 0 100 100">
+              <circle class="donut-bg" cx="50" cy="50" r="40"></circle>
+              <circle class="donut-fg" id="donutCircle" cx="50" cy="50" r="40" stroke-dasharray="251.2" stroke-dashoffset="0"></circle>
+            </svg>
+            <div class="donut-center">
+              <span id="donutPctLabel">100%</span>
+              <small>ተወራርዷል</small>
+            </div>
+          </div>
+          <div style="font-size:12px; line-height:1.8;">
+            <div>🟢 <b>የተወራረዱ ጉዞዎች፡</b> <span id="statSettledCount">0</span> ጉዞ</div>
+            <div>🟠 <b>በመጠባበቅ ላይ ያሉ፡</b> <span id="statPendingCount">0</span> ጉዞ</div>
+            <div>🔴 <b>ቀናቸው ያለፈባቸው፡</b> <span id="statOverdueCount" style="color:var(--danger); font-weight:800;">0</span> ጉዞ</div>
+          </div>
         </div>
       </div>
 
       <div class="card">
         <div class="card-title"><span>ፈጣን እርምጃዎች</span></div>
         <div class="row-2">
-          <button type="button" class="btn btn-primary" onclick="switchTab('add')">+ አዲስ ጉዞ መዝግብ</button>
-          <button type="button" class="btn btn-outline" onclick="filterPendingFromDash()">⚠️ ያልተወዳደቁትን እይ</button>
+          <button type="button" class="btn btn-primary" onclick="startNewMissionForm()">➕ አዲስ ጉዞ መዝግብ</button>
+          <button type="button" class="btn btn-amber" onclick="filterPendingFromDash()">⚠️ ያልተወዳደቁትን እይ</button>
         </div>
       </div>
 
       <div class="card">
         <div class="card-title">
           <span>የቅርብ ጊዜ የመስክ ጉዞዎች</span>
-          <span id="dashYearBadge" style="font-size:11.5px; color:var(--muted);">2018/2019 ዓ.ም</span>
         </div>
         <div id="recentList"></div>
       </div>
     </section>
 
-    <!-- TAB 2: ADD MISSION -->
+    <!-- TAB 2: ADD / EDIT MISSION -->
     <section id="tab-add" class="tab-view">
       <div class="card">
-        <div class="card-title">አዲስ የሚሽን / የውሎ አበል መመዝገቢያ</div>
+        <div class="card-title">
+          <span id="formCardTitle">አዲስ የሚሽን / የውሎ አበል መመዝገቢያ</span>
+          <button type="button" id="cancelEditBtn" class="btn btn-outline btn-sm" style="display:none;" onclick="cancelEditMode()">✕ አርትዖት ተው</button>
+        </div>
         <div id="formAlert" class="alert alert-danger" style="display:none;"></div>
 
         <form id="missionForm" onsubmit="saveMission(event)">
+          <input type="hidden" id="editingMissionId" value="" />
           <div class="form-group">
             <label>የውሎ አበል የተወሰደበት ምክንያት / የተልዕኮ ዓላማ *</label>
-            <input type="text" id="mReason" class="form-control" placeholder="ለምሳሌ፡ የመስክ ቴክኒካል ድጋፍና ክትትል" required />
+            <input type="text" id="mReason" class="form-control" required />
           </div>
 
+          <!-- Modern Destination Picker + Editable Text -->
           <div class="form-group">
-            <label>የጉዞ መዳረሻ (ቦታ / ወረዳ) *</label>
-            <select id="mDest" class="form-control" onchange="onDestChange()" required></select>
-            <input type="text" id="mCustomDest" class="form-control" placeholder="አዲስ የቦታ ስም እዚህ ይጻፉ..." style="display:none; margin-top:6px;" />
-          </div>
-
-          <div class="row-2">
-            <div class="form-group">
-              <label>መነሻ ወር (ከ) *</label>
-              <select id="startMonth" class="form-control" onchange="populateDays('start')"></select>
-            </div>
-            <div class="form-group">
-              <label>መነሻ ቀን *</label>
-              <select id="startDay" class="form-control" onchange="updateCalculatedPreview()"></select>
+            <label>የጉዞ መዳረሻ (ቦታ / ወረዳ — ከመረጡ በኋላ ማስተካከል ይችላሉ) *</label>
+            <div class="dest-combo-box">
+              <div class="dest-quick-pills" id="destQuickPills"></div>
+              <select id="mDestSelect" class="form-control" onchange="onDestSelectChange()" style="margin-bottom:7px;"></select>
+              <input type="text" id="mDestText" class="form-control" required />
             </div>
           </div>
 
-          <div class="row-2">
-            <div class="form-group">
-              <label>መመለሻ ወር (እስከ) *</label>
-              <select id="endMonth" class="form-control" onchange="populateDays('end')"></select>
+          <!-- Modern Visual Start Date Picker -->
+          <div class="form-group">
+            <label>መነሻ ወር እና ቀን (ከ) *</label>
+            <div class="date-picker-card">
+              <div class="month-scroll" id="startMonthPills"></div>
+              <div class="day-grid" id="startDayGrid"></div>
             </div>
-            <div class="form-group">
-              <label>መመለሻ ቀን *</label>
-              <select id="endDay" class="form-control" onchange="updateCalculatedPreview()"></select>
+          </div>
+
+          <!-- Modern Visual End Date Picker -->
+          <div class="form-group">
+            <label>መመለሻ ወር እና ቀን (እስከ) *</label>
+            <div class="date-picker-card">
+              <div class="month-scroll" id="endMonthPills"></div>
+              <div class="day-grid" id="endDayGrid"></div>
             </div>
           </div>
 
@@ -417,14 +682,18 @@
             የጉዞ ጊዜ፡ <b>1 ቀን</b> | ጠቅላላ ክፍያ፡ <b>0.00 ብር</b>
           </div>
 
-          <div class="row-2">
+          <div class="row-3">
             <div class="form-group">
               <label>የቀን ተመን (ብር) *</label>
-              <input type="number" step="0.01" id="mRate" class="form-control" placeholder="1418" oninput="updateCalculatedPreview()" required />
+              <input type="number" step="0.01" id="mRate" class="form-control" oninput="updateCalculatedPreview()" required />
+            </div>
+            <div class="form-group">
+              <label>ተጨማሪ ወጪ (ነዳጅ/ትራንስፖርት)</label>
+              <input type="number" step="0.01" id="mExtraCost" class="form-control" value="0" oninput="updateCalculatedPreview()" />
             </div>
             <div class="form-group">
               <label>የሰነድ / ቼክ ቁጥር</label>
-              <input type="text" id="mDocNo" class="form-control" placeholder="PV-1042 / CHK-..." />
+              <input type="text" id="mDocNo" class="form-control" />
             </div>
           </div>
 
@@ -446,7 +715,7 @@
             <label>ምርመራ / ተጨማሪ ማስታወሻ እና የሰነድ ማያያዣ (ከ2 እስከ 4 ገጽ ፎቶ / PDF)</label>
             <div class="note-attach-grid">
               <div>
-                <textarea id="mNote" rows="3" class="form-control" placeholder="ሪፖርት ቀርቧል / በእጅ የተሞላ ደብዳቤ ተያይዟል..."></textarea>
+                <textarea id="mNote" rows="3" class="form-control"></textarea>
               </div>
               <div>
                 <label class="upload-box" for="mFilesInput">
@@ -460,7 +729,7 @@
             </div>
           </div>
 
-          <button type="submit" class="btn btn-primary">💾 መረጃውን አስቀምጥ</button>
+          <button type="submit" id="saveMissionBtn" class="btn btn-primary">💾 መረጃውን አስቀምጥ</button>
         </form>
       </div>
     </section>
@@ -468,7 +737,7 @@
     <!-- TAB 3: MISSION LIST -->
     <section id="tab-list" class="tab-view">
       <div class="search-bar">
-        <input type="text" id="listSearchInput" class="form-control" placeholder="🔍 በምክንያት፣ በቦታ ወይም በሰነድ ቁጥር ይፈልጉ..." oninput="renderAll()" />
+        <input type="text" id="listSearchInput" class="form-control" aria-label="ፈልግ" oninput="renderAll()" />
       </div>
       <div class="chips">
         <button type="button" class="chip active" id="chipAll" onclick="setListFilter('ALL')">ሁሉም ጉዞዎች</button>
@@ -478,51 +747,69 @@
       <div id="missionListContainer"></div>
     </section>
 
-    <!-- TAB 4: BACK HISTORY (10-YEAR ARCHIVE) -->
+    <!-- TAB 4: BACK HISTORY & VISUAL 13-MONTH CALENDAR -->
     <section id="tab-history" class="tab-view">
-      <div class="card">
+      <div class="chips">
+        <button type="button" class="chip active" id="subChipArchive" onclick="toggleHistorySubView('ARCHIVE')">📚 የ10 ዓመት ማህደር</button>
+        <button type="button" class="chip" id="subChipYearCal" onclick="toggleHistorySubView('CALENDAR')">🗓️ የዓመቱ ካላንደር (ነፃ / የተያዘ)</button>
+      </div>
+
+      <div id="archiveSubPanel" class="card">
         <div class="card-title">
           <span>📚 የ10 ዓመት ሙሉ የጉዞ ማህደር (Back History)</span>
           <span id="historyTotalBadge" class="badge badge-ok">0 መዝገብ</span>
         </div>
         <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">
-          ተጠቃሚው «አያስፈልግም» ብሎ እስካላጠፋው ድረስ የሁሉም ዓመታት (2018/2019 – 2027/2028) መረጃዎች እና የተያያዙ ፎቶ/PDF ሰነዶች እዚህ በቋሚነት ይቀመጣሉ።
+          ተጠቃሚው «ሰርዝ» ብሎ እስካላጠፋው ድረስ የሁሉም ዓመታት (2018/2019 – 2027/2028) መረጃዎች እና የተያያዙ ፎቶ/PDF ሰነዶች እዚህ በቋሚነት ይቀመጣሉ።
         </div>
         <div class="row-2" style="margin-bottom:10px;">
-          <input type="text" id="histSearchInput" class="form-control" placeholder="🔍 በሁሉም ዓመታት ውስጥ ፈልግ..." oninput="renderHistory()" />
+          <input type="text" id="histSearchInput" class="form-control" aria-label="በማህደር ውስጥ ፈልግ" oninput="renderHistory()" />
           <select id="histYearFilter" class="form-control" onchange="renderHistory()">
             <option value="ALL">ሁሉም 10 ዓመታት</option>
           </select>
         </div>
         <div id="historyListContainer"></div>
       </div>
+
+      <div id="yearCalSubPanel" class="card" style="display:none;">
+        <div class="card-title">
+          <span>🗓️ የ<span id="calPanelYearLabel">2018/2019</span> ዓ.ም ካላንደር</span>
+          <span style="font-size:11px;">🟢 ነፃ &nbsp; 🔴 የተያዘ</span>
+        </div>
+        <div style="font-size:11.5px; color:var(--muted); margin-bottom:10px;">
+          ቀይ ቀን ላይ ሲነኩ በዚያ ቀን የተመዘገበውን የመስክ ጉዞ ያሳይዎታል።
+        </div>
+        <div id="yearCalendarGrid" class="year-cal-grid"></div>
+      </div>
     </section>
 
-    <!-- TAB 5: REPORTS & SYNC/BACKUP -->
+    <!-- TAB 5: REPORTS, 1-PAGE PDF SHARE, NATIVE EXCEL (.XLSX) & BACKUP -->
     <section id="tab-report" class="tab-view">
       <div class="card no-print">
-        <div class="card-title">ሪፖርት ማውጫ፣ ባክአፕ እና Online Sync</div>
+        <div class="card-title">ባለ 1 ገጽ PDF ሪፖርት፣ Excel (.xlsx) እና ባክአፕ</div>
         <div class="row-2" style="margin-bottom:8px;">
-          <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ PDF / ፕሪንት አውጣ</button>
-          <button type="button" class="btn btn-success" onclick="exportCSV()">📊 Excel (CSV) አውርድ</button>
+          <button type="button" class="btn btn-primary" onclick="openShareSelectModal()">📤 PDF ሪፖርት አጋራ (Telegram / Email)</button>
+          <button type="button" class="btn btn-success" onclick="printSelectedReport()">🖨️ ባለ 1 ገጽ PDF አውጣ</button>
         </div>
         <div class="row-2" style="margin-bottom:8px;">
-          <button type="button" class="btn btn-outline" onclick="downloadFullBackup()">⬇️ ሙሉ ባክአፕ (ከሰነዶች ጋር)</button>
+          <button type="button" class="btn btn-outline" onclick="exportNativeExcelXLSX()">📊 Excel (.xlsx) ፋይል አውርድ</button>
+          <button type="button" class="btn btn-outline" onclick="requestSystemNotification()">🔔 የስልክ Notification ፍቀድ</button>
+        </div>
+        <div class="row-2">
+          <button type="button" class="btn btn-outline" onclick="downloadFullBackup()">⬇️ ሙሉ ባክአፕ አስቀምጥ</button>
           <label class="btn btn-outline" style="margin:0; cursor:pointer;">
             ⬆️ ባክአፕ መልስ (Restore)
             <input type="file" accept=".json" onchange="restoreFullBackup(event)" style="display:none;" />
           </label>
         </div>
-        <div class="row-2">
-          <button type="button" class="btn btn-outline" onclick="shareSummaryOnline()">📤 Online አጋራ (Telegram/Email)</button>
-          <button type="button" class="btn btn-outline" onclick="requestSystemNotification()">🔔 የስልክ Notification ፍቀድ</button>
-        </div>
         <div style="margin-top:12px; padding-top:10px; border-top:1px dashed var(--border); display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="openShareSelectModal()">☑️ የሚላኩ ጉዞዎችን ምረጥ</button>
           <button type="button" class="btn btn-outline btn-sm" onclick="resetReminderPrefs()">🔔 ማስታወሻ እንደገና አንቃ</button>
           <button type="button" class="btn btn-danger btn-sm" onclick="clearCurrentYearData()">🗑️ የዚህን ዓመት ዳታ አጽዳ</button>
         </div>
       </div>
 
+      <!-- 1-Page Printout Report Sheet -->
       <div class="card" id="printableReport">
         <div style="text-align:center; border-bottom:2px solid var(--primary); padding-bottom:8px; margin-bottom:10px;">
           <div id="repOrg" style="font-weight:800; font-size:15px; color:var(--primary);">የመስሪያ ቤቱ ስም</div>
@@ -530,7 +817,7 @@
           <div id="repUser" style="font-size:11.5px; color:var(--muted); margin-top:3px;">ሰራተኛ፡ - | የሥራ ክፍል፡ -</div>
         </div>
 
-        <div id="repSummaryText" style="font-size:12px; margin-bottom:10px; font-weight:700;"></div>
+        <div id="repSummaryText" style="font-size:11.5px; margin-bottom:8px; font-weight:700; background:rgba(30,58,138,0.06); padding:6px 8px; border-radius:6px;"></div>
 
         <div style="overflow-x:auto;">
           <table>
@@ -542,6 +829,7 @@
                 <th>ከ - እስከ</th>
                 <th>ቀን</th>
                 <th>ተመን</th>
+                <th>ተጨማሪ</th>
                 <th>ጠቅላላ ብር</th>
                 <th>ሁኔታ</th>
                 <th>ሰነድ</th>
@@ -549,6 +837,10 @@
             </thead>
             <tbody id="reportTableBody"></tbody>
           </table>
+        </div>
+
+        <div style="text-align:center; margin-top:20px; padding-top:10px; border-top:1px solid #cbd5e1; font-size:11.5px; color:#475569; font-weight:600;">
+          © copyright 2019 | 👤 Robel Eshete &nbsp;|&nbsp; ✉️ robelhi35@gmail.com &nbsp;|&nbsp; 📞 +251913405926
         </div>
       </div>
     </section>
@@ -566,7 +858,7 @@
       <span class="nav-icon">🏠</span>
       <span>ዳሽቦርድ</span>
     </button>
-    <button type="button" class="nav-btn" id="nav-add" onclick="switchTab('add')">
+    <button type="button" class="nav-btn" id="nav-add" onclick="startNewMissionForm()">
       <span class="nav-icon">➕</span>
       <span>አዲስ ጉዞ</span>
     </button>
@@ -584,35 +876,62 @@
     </button>
   </nav>
 
-  <!-- PROFILE & ETHIOPIAN TODAY DATE MODAL -->
+  <!-- PROFILE, PIN LOCK & ETHIOPIAN TODAY DATE MODAL -->
   <div class="modal-backdrop" id="profileModal">
     <div class="modal">
       <div class="card-title">
-        <span>የተጠቃሚ መገለጫ እና የቀን ማስተካከያ</span>
+        <span>የተጠቃሚ መገለጫ እና ደህንነት (PIN Lock)</span>
         <button type="button" class="btn btn-outline btn-sm" onclick="closeProfileModal()">✕</button>
       </div>
       <div class="form-group">
         <label>የሰራተኛው ሙሉ ስም</label>
-        <input type="text" id="profName" class="form-control" placeholder="ሙሉ ስምዎን ያስገቡ" />
+        <input type="text" id="profName" class="form-control" />
       </div>
       <div class="form-group">
         <label>መስሪያ ቤት / ቢሮ</label>
-        <input type="text" id="profOrg" class="form-control" placeholder="ለምሳሌ፡ መስኖና ቆላማ አካባቢ ልማት ቢሮ" />
+        <input type="text" id="profOrg" class="form-control" />
       </div>
       <div class="form-group">
         <label>የሥራ ክፍል / ዳይሬክቶሬት</label>
-        <input type="text" id="profDept" class="form-control" placeholder="ለምሳሌ፡ ICT ዳይሬክቶሬት" />
+        <input type="text" id="profDept" class="form-control" />
+      </div>
+      <div class="row-2">
+        <div class="form-group">
+          <label>መደበኛ የቀን ተመን (ብር)</label>
+          <input type="number" step="0.01" id="profDefaultRate" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label>የዛሬ የኢትዮጵያ ቀን</label>
+          <input type="text" id="profTodayEth" class="form-control" />
+        </div>
       </div>
       <div class="form-group">
-        <label>መደበኛ የቀን አበል ተመን (ብር)</label>
-        <input type="number" step="0.01" id="profDefaultRate" class="form-control" placeholder="1418" />
-      </div>
-      <div class="form-group">
-        <label>የዛሬ የኢትዮጵያ ቀን (ለማወራረጃ ማስታወሻ ማስሊያ)</label>
-        <input type="text" id="profTodayEth" class="form-control" placeholder="ቀን-ወር-ዓ.ም (ለምሳሌ 14-03-2019)" />
-        <small style="color:var(--muted); font-size:11px;">በራስ-ሰር ከስልኩ ቀን ይሰላል፤ አስፈላጊ ከሆነ እዚህ ማስተካከል ይችላሉ።</small>
+        <label>🔒 የመተግበሪያ መቆለፊያ ባለ 4 አሃዝ PIN (ባዶ ከተዉት ያለ PIN ይከፈታል)</label>
+        <input type="password" inputmode="numeric" maxlength="4" pattern="\d{4}" id="profPinCode" class="form-control" />
       </div>
       <button type="button" class="btn btn-primary" onclick="saveProfile()">መገለጫ አስቀምጥ</button>
+    </div>
+  </div>
+
+  <!-- SELECT TRIPS FOR 1-PAGE PDF REPORT & TELEGRAM/EMAIL SHARE MODAL -->
+  <div class="modal-backdrop" id="shareSelectModal">
+    <div class="modal">
+      <div class="card-title">
+        <span>📤 የሚላኩ ጉዞዎችን ይምረጡ (1-Page PDF)</span>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeShareSelectModal()">✕</button>
+      </div>
+      <div style="font-size:12px; color:var(--muted); margin-bottom:8px;">
+        አንድ ጉዞ ወይም የፈለጉትን ያክል ጉዞዎች መርጠው ባለ 1 ገጽ PDF ሪፖርት በTelegram፣ Email ወይም WhatsApp ማጋራት ይችላሉ፦
+      </div>
+      <div style="display:flex; gap:8px; margin-bottom:10px;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="toggleAllShareCheckboxes(true)">ሁሉንም ምረጥ</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="toggleAllShareCheckboxes(false)">ምርጫ አጥፋ</button>
+      </div>
+      <div id="shareTripsChecklist" style="max-height:260px; overflow-y:auto; margin-bottom:12px;"></div>
+      <div class="row-2">
+        <button type="button" class="btn btn-primary" onclick="generateAndSharePDF(true)">📤 በTelegram/Email አጋራ</button>
+        <button type="button" class="btn btn-success" onclick="generateAndSharePDF(false)">⬇️ ባለ 1 ገጽ PDF አውርድ</button>
+      </div>
     </div>
   </div>
 
@@ -628,14 +947,28 @@
   </div>
 
   <script>
-    // 1. Register Offline Service Worker
+    const APP_VERSION = '5.0';
+    const VERSION_KEY = 'eth_mission_app_version';
+
+    // 1. Register Offline Service Worker & Auto-Detect Version Update without erasing user data
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        navigator.serviceWorker.register('./sw.js').then((reg) => {
+          reg.update();
+        }).catch(() => {});
       });
     }
 
-    // 2. IndexedDB Helper for storing 2-4 pages of Photo & PDF attachments reliably offline
+    const prevVer = localStorage.getItem(VERSION_KEY);
+    if (prevVer && prevVer !== APP_VERSION) {
+      window.addEventListener('DOMContentLoaded', () => {
+        const toast = document.getElementById('updateToast');
+        if (toast) toast.style.display = 'flex';
+      });
+    }
+    localStorage.setItem(VERSION_KEY, APP_VERSION);
+
+    // 2. IndexedDB Helper for 2-4 Page Photo & PDF Attachments
     const DB_NAME = 'EthMissionFilesDB';
     const DB_STORE = 'attachments';
     let dbInstance = null;
@@ -656,11 +989,14 @@
     }
 
     async function saveAttachmentsToDB(missionId, filesArray) {
-      if (!filesArray || filesArray.length === 0) return;
       const db = await openFilesDB();
       return new Promise((resolve, reject) => {
         const tx = db.transaction(DB_STORE, 'readwrite');
-        tx.objectStore(DB_STORE).put({ missionId, files: filesArray });
+        if (!filesArray || filesArray.length === 0) {
+          tx.objectStore(DB_STORE).delete(missionId);
+        } else {
+          tx.objectStore(DB_STORE).put({ missionId, files: filesArray });
+        }
         tx.oncomplete = () => resolve();
         tx.onerror = () => reject(tx.error);
       });
@@ -685,10 +1021,10 @@
       });
     }
 
-    // 3. Constants & 10-Year Fiscal Setup (2018/2019 through 2027/2028)
+    // 3. Preserve exact storage keys so updating from v1/v2/v3/v4 to v5 NEVER loses existing user data!
     const STORAGE_KEY = 'eth_mission_allowance_v3';
     const PROFILE_KEY = 'eth_mission_profile_v3';
-    const REMINDER_KEY = 'eth_mission_reminder_state_v3';
+    const REMINDER_KEY = 'eth_mission_reminder_state_v4';
 
     const FISCAL_YEARS = [
       "2018/2019", "2019/2020", "2020/2021", "2021/2022", "2022/2023",
@@ -696,24 +1032,55 @@
     ];
 
     const DESTINATIONS = [
-      "አዲስ አበባ (Addis Ababa)", "ድሬዳዋ (Dire Dawa)",
-      "ወላይታ ሶዶ (ደቡብ ኢትዮጵያ ክልል)", "አርባ ምንጭ (ደቡብ ኢትዮጵያ ክልል)",
-      "ዲላ (ደቡብ ኢትዮጵያ ክልል)", "ጂንካ (ደቡብ ኢትዮጵያ ክልል)",
-      "ሳውላ (ደቡብ ኢትዮጵያ ክልል)", "ካራት (ደቡብ ኢትዮጵያ ክልል)",
-      "ሀዋሳ (ሲዳማ ክልል)", "ሆሳዕና (ማዕከላዊ ኢትዮጵያ ክልል)",
-      "ወልቂጤ (ማዕከላዊ ኢትዮጵያ ክልል)", "ቦንጋ (ደቡብ ምዕራብ ኢትዮጵያ ክልል)",
-      "ሚዛን አማን (ደቡብ ምዕራብ ኢትዮጵያ ክልል)", "ታርጫ (ደቡብ ምዕራብ ኢትዮጵያ ክልል)",
-      "አዳማ (ኦሮሚያ ክልል)", "ባህር ዳር (አማራ ክልል)", "መቀሌ (ትግራይ ክልል)",
-      "ሰመራ (አፋር ክልል)", "ጅግጅጋ (ሶማሌ ክልል)", "አሶሳ (ቤኒሻንጉል ጉሙዝ ክልል)",
-      "ጋምቤላ (ጋምቤላ ክልል)", "ሐረር (ሐረሪ ክልል)",
-      "1. ደቡብ ኦሞ ዞን (ጂንካ)", "2. ጋሞ ዞን (አርባ ምንጭ)", "3. ጎፋ ዞን (ሳውላ)",
-      "4. ወላይታ ዞን (ወላይታ ሶዶ)", "5. ጌዴኦ ዞን (ዲላ)", "6. ኮንሶ ዞን (ካራት)",
-      "7. ደራሼ ዞን (ጊዶሌ)", "8. ባስኬቶ ዞን (ላስካ)", "9. አሪ ዞን (ጂንካ/ገሊላ)",
-      "10. አሌ ዞን (ቆላንጎ)", "11. ቡርጂ ዞን (ሶያማ)", "12. አማሮ ዞን (ኬሌ)",
-      "1. ዳሰነች ወረዳ (ኦሞራቴ)", "2. ሐመር ወረዳ (ዲመካ / ቱርሚ)",
-      "3. በና ፀማይ ወረዳ (ቀይ አፈር)", "4. ማሌ ወረዳ (ለሞ ገነት)",
-      "5. ኛንጋቶም ወረዳ (ካንጉተን)", "6. ሰላማጎ ወረዳ (ሃና)",
-      "__CUSTOM__"
+      "አዲስ አበባ (Addis Ababa)",
+      "ድሬዳዋ (Dire Dawa)",
+      "ወላይታ ሶዶ (ደቡብ ኢትዮጵያ ክልል)",
+      "አርባ ምንጭ (ደቡብ ኢትዮጵያ ክልል)",
+      "ዲላ (ደቡብ ኢትዮጵያ ክልል)",
+      "ጂንካ (ደቡብ ኢትዮጵያ ክልል)",
+      "ሳውላ (ደቡብ ኢትዮጵያ ክልል)",
+      "ካራት (ደቡብ ኢትዮጵያ ክልል)",
+      "ሀዋሳ (ሲዳማ ክልል)",
+      "ሆሳዕና (ማዕከላዊ ኢትዮጵያ ክልል)",
+      "ወልቂጤ (ማዕከላዊ ኢትዮጵያ ክልል)",
+      "ቦንጋ (ደቡብ ምዕራብ ኢትዮጵያ ክልል)",
+      "ሚዛን አማን (ደቡብ ምዕራብ ኢትዮጵያ ክልል)",
+      "ታርጫ (ደቡብ ምዕራብ ኢትዮጵያ ክልል)",
+      "አዳማ (ኦሮሚያ ክልል)",
+      "ባህር ዳር (አማራ ክልል)",
+      "መቀሌ (ትግራይ ክልል)",
+      "ሰመራ (አፋር ክልል)",
+      "ጅግጅጋ (ሶማሌ ክልል)",
+      "አሶሳ (ቤኒሻንጉል ጉሙዝ ክልል)",
+      "ጋምቤላ (ጋምቤላ ክልል)",
+      "ሐረር (ሐረሪ ክልል)",
+      "1. ደቡብ ኦሞ ዞን (ዲመካ)",
+      "2. ጋሞ ዞን (አርባ ምንጭ)",
+      "3. ጎፋ ዞን (ሳውላ)",
+      "4. ወላይታ ዞን (ወላይታ ሶዶ)",
+      "5. ጌዴኦ ዞን (ዲላ)",
+      "6. ኮንሶ ዞን (ካራት)",
+      "7. ደራሼ ዞን (ጊዶሌ)",
+      "8. ባስኬቶ ዞን (ላስካ)",
+      "9. አሪ ዞን (ጂንካ / ገሊላ)",
+      "10. አሌ ዞን (ቆላንጎ)",
+      "11. ቡርጂ ዞን (ሶያማ)",
+      "12. አማሮ ዞን (ኬሌ)",
+      "1. ዳሰነች ወረዳ (ኦሞራቴ — ደቡብ ኦሞ)",
+      "2. ሐመር ወረዳ (ዲመካ / ቱርሚ — ደቡብ ኦሞ)",
+      "3. በና ፀማይ ወረዳ (ቀይ አፈር — ደቡብ ኦሞ)",
+      "4. ማሌ ወረዳ (ሌሞ ጌንቶ — ደቡብ ኦሞ)",
+      "5. ኛንጋቶም ወረዳ (ካንጉተን — ደቡብ ኦሞ)",
+      "6. ሰላማጎ ወረዳ (ሃና — ደቡብ ኦሞ)"
+    ];
+
+    const QUICK_DEST_CHIPS = [
+      "ጂንካ (ደቡብ ኢትዮጵያ ክልል)",
+      "9. አሪ ዞን (ጂንካ / ገሊላ)",
+      "2. ሐመር ወረዳ (ዲመካ / ቱርሚ — ደቡብ ኦሞ)",
+      "4. ማሌ ወረዳ (ሌሞ ጌንቶ — ደቡብ ኦሞ)",
+      "አርባ ምንጭ (ደቡብ ኢትዮጵያ ክልል)",
+      "ወላይታ ሶዶ (ደቡብ ኢትዮጵያ ክልል)"
     ];
 
     const FISCAL_MONTHS = [
@@ -733,10 +1100,18 @@
     ];
 
     let missions = [];
-    let profile = { name: "", org: "", dept: "", defaultRate: "", customTodayEth: "", darkMode: false };
-    let reminderState = { dismissedForever: false, snoozedUntil: 0, lastShownAt: 0 };
+    let profile = { name: "", org: "", dept: "", defaultRate: "", customTodayEth: "", darkMode: false, pinCode: "" };
+    let reminderState = { dismissedForever: false, snoozedUntil: 0, lastNotifiedSig: "" };
     let pendingUploadFiles = [];
     let listFilter = 'ALL';
+    let selectedReportIds = null;
+    let enteredPin = "";
+
+    // Visual Date Picker State
+    let selStartMonthIdx = 0;
+    let selStartDay = 1;
+    let selEndMonthIdx = 0;
+    let selEndDay = 1;
 
     try {
       missions = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem('eth_mission_allowance_v1') || '[]');
@@ -744,7 +1119,49 @@
       reminderState = Object.assign(reminderState, JSON.parse(localStorage.getItem(REMINDER_KEY) || '{}'));
     } catch (e) {}
 
-    // Gregorian to Ethiopian Date Converter (Accurate)
+    // PIN Lock Functions
+    function checkPinLockOnBoot() {
+      if (profile.pinCode && /^\d{4}$/.test(profile.pinCode)) {
+        enteredPin = "";
+        updatePinDots();
+        document.getElementById('pinLockOverlay').classList.add('active');
+      }
+    }
+    function pressPinKey(digit) {
+      if (enteredPin.length >= 4) return;
+      enteredPin += digit;
+      updatePinDots();
+      if (enteredPin.length === 4) {
+        if (enteredPin === profile.pinCode) {
+          document.getElementById('pinLockOverlay').classList.remove('active');
+          enteredPin = "";
+        } else {
+          document.getElementById('pinPromptMsg').textContent = '❌ የተሳሳተ PIN ነው! እንደገና ይሞክሩ';
+          document.getElementById('pinPromptMsg').style.color = '#fca5a5';
+          setTimeout(() => {
+            enteredPin = "";
+            updatePinDots();
+            document.getElementById('pinPromptMsg').textContent = 'ባለ 4 አሃዝ የይለፍ ቃል (PIN) ያስገቡ';
+            document.getElementById('pinPromptMsg').style.color = '#bfdbfe';
+          }, 600);
+        }
+      }
+    }
+    function backspacePin() {
+      enteredPin = enteredPin.slice(0, -1);
+      updatePinDots();
+    }
+    function clearPinInput() {
+      enteredPin = "";
+      updatePinDots();
+    }
+    function updatePinDots() {
+      for (let i = 0; i < 4; i++) {
+        document.getElementById('pdot' + i).classList.toggle('filled', i < enteredPin.length);
+      }
+    }
+
+    // Accurate Gregorian to Ethiopian Date Converter
     function gregorianToEthiopian(dateObj) {
       const jdn = Math.floor((Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate()) / 86400000) + 2440587.5 + 0.5);
       const r = (jdn - 1723856) % 1461;
@@ -764,7 +1181,6 @@
     }
 
     function ethToAbsoluteDayNumber(d, m, y) {
-      // Sequential day index since year 0 for accurate day difference comparison
       const leapDays = Math.floor((y + 1) / 4);
       return (y * 365) + leapDays + ((m - 1) * 30) + d;
     }
@@ -811,12 +1227,13 @@
       return daysList;
     }
 
-    function getBookedSerialSet(fy) {
+    // Exclude ignoreMissionId when editing an existing trip so its own dates don't block itself!
+    function getBookedSerialSet(fy, ignoreMissionId = "") {
       const cal = buildFiscalCalendar(fy);
       const mapCodeToSerial = {};
       cal.forEach(c => mapCodeToSerial[c.code] = c.serial);
       const booked = new Set();
-      missions.filter(m => m.fy === fy).forEach(m => {
+      missions.filter(m => m.fy === fy && m.id !== ignoreMissionId).forEach(m => {
         const s1 = mapCodeToSerial[m.startDate];
         const s2 = mapCodeToSerial[m.endDate];
         if (s1 && s2) {
@@ -842,89 +1259,108 @@
       });
     }
 
-    function initSelectors() {
-      const destSel = document.getElementById('mDest');
-      destSel.innerHTML = '';
+    function initDestinationControls() {
+      const quickEl = document.getElementById('destQuickPills');
+      quickEl.innerHTML = QUICK_DEST_CHIPS.map(d => `
+        <button type="button" class="dest-pill" onclick="pickDestination('${escapeHtml(d)}')">${escapeHtml(d.split('(')[0].trim())}</button>
+      `).join('');
+
+      const sel = document.getElementById('mDestSelect');
+      sel.innerHTML = '<option value="">-- ከዝርዝር ውስጥ ይምረጡ ወይም ከታች በቀጥታ ይጻፉ --</option>';
       DESTINATIONS.forEach(d => {
         const opt = document.createElement('option');
         opt.value = d;
-        opt.textContent = (d === '__CUSTOM__') ? '➕ ሌላ አዲስ ቦታ ጨምር...' : d;
-        destSel.appendChild(opt);
+        opt.textContent = d;
+        sel.appendChild(opt);
       });
-
-      ['startMonth', 'endMonth'].forEach(id => {
-        const sel = document.getElementById(id);
-        sel.innerHTML = '';
-        const baseYear = getStartYearNum(getSelectedFY());
-        FISCAL_MONTHS.forEach((fm, idx) => {
-          const opt = document.createElement('option');
-          opt.value = idx;
-          opt.textContent = `${fm.name} (${baseYear + fm.yearOffset})`;
-          sel.appendChild(opt);
-        });
-      });
-
-      populateDays('start');
-      populateDays('end');
     }
 
-    function onDestChange() {
-      const val = document.getElementById('mDest').value;
-      document.getElementById('mCustomDest').style.display = (val === '__CUSTOM__') ? 'block' : 'none';
+    function pickDestination(val) {
+      document.getElementById('mDestSelect').value = val;
+      document.getElementById('mDestText').value = val;
+      document.getElementById('mDestText').focus();
     }
 
-    function populateDays(which) {
+    function onDestSelectChange() {
+      const val = document.getElementById('mDestSelect').value;
+      if (val) {
+        document.getElementById('mDestText').value = val;
+      }
+    }
+
+    function renderVisualDatePickers() {
       const fy = getSelectedFY();
       const baseYear = getStartYearNum(fy);
-      const mIdx = parseInt(document.getElementById(which + 'Month').value, 10);
+      const editId = document.getElementById('editingMissionId').value || "";
+      const booked = getBookedSerialSet(fy, editId);
+      const cal = buildFiscalCalendar(fy);
+
+      const smEl = document.getElementById('startMonthPills');
+      smEl.innerHTML = FISCAL_MONTHS.map((fm, idx) => `
+        <button type="button" class="month-chip ${selStartMonthIdx === idx ? 'selected' : ''}" onclick="selectMonth('start', ${idx})">
+          ${fm.name} (${baseYear + fm.yearOffset})
+        </button>
+      `).join('');
+
+      const emEl = document.getElementById('endMonthPills');
+      emEl.innerHTML = FISCAL_MONTHS.map((fm, idx) => `
+        <button type="button" class="month-chip ${selEndMonthIdx === idx ? 'selected' : ''}" onclick="selectMonth('end', ${idx})">
+          ${fm.name} (${baseYear + fm.yearOffset})
+        </button>
+      `).join('');
+
+      renderDayGrid('start', selStartMonthIdx, selStartDay, baseYear, booked, cal);
+      renderDayGrid('end', selEndMonthIdx, selEndDay, baseYear, booked, cal);
+      updateCalculatedPreview();
+    }
+
+    function renderDayGrid(which, mIdx, selectedDay, baseYear, booked, cal) {
       const fm = FISCAL_MONTHS[mIdx];
       const y = baseYear + fm.yearOffset;
       const maxD = (fm.mNum === 13) ? getPagumeDays(y) : 30;
-      const booked = getBookedSerialSet(fy);
-      const cal = buildFiscalCalendar(fy);
-
-      const daySel = document.getElementById(which + 'Day');
-      const prevVal = parseInt(daySel.value || '1', 10);
-      daySel.innerHTML = '';
-
+      const gridEl = document.getElementById(which + 'DayGrid');
+      let html = '';
       for (let d = 1; d <= maxD; d++) {
         const mm = String(fm.mNum).padStart(2, '0');
         const code = `${d}-${mm}-${y}`;
         const entry = cal.find(c => c.code === code);
         const isTaken = entry && booked.has(entry.serial);
-        const opt = document.createElement('option');
-        opt.value = d;
-        opt.textContent = isTaken ? `${d} ⛔ (ተይዟል)` : `${d} ✓ (ነፃ)`;
-        if (isTaken) opt.style.color = '#dc2626';
-        daySel.appendChild(opt);
+        const isSel = (selectedDay === d);
+        html += `<button type="button" class="day-cell ${isSel ? 'selected' : ''} ${isTaken ? 'booked' : ''}" onclick="selectDay('${which}', ${d})">${d}</button>`;
       }
-      daySel.value = (prevVal <= maxD) ? prevVal : 1;
+      gridEl.innerHTML = html;
+    }
 
+    function selectMonth(which, idx) {
       if (which === 'start') {
-        const endM = document.getElementById('endMonth');
-        if (parseInt(endM.value, 10) < mIdx) {
-          endM.value = mIdx;
-          populateDays('end');
-        }
+        selStartMonthIdx = idx;
+        if (selEndMonthIdx < idx) selEndMonthIdx = idx;
+      } else {
+        selEndMonthIdx = idx;
       }
-      updateCalculatedPreview();
+      renderVisualDatePickers();
+    }
+
+    function selectDay(which, d) {
+      if (which === 'start') {
+        selStartDay = d;
+        if (selEndMonthIdx === selStartMonthIdx && selEndDay < d) selEndDay = d;
+      } else {
+        selEndDay = d;
+      }
+      renderVisualDatePickers();
     }
 
     function getFormDates() {
       const fy = getSelectedFY();
       const baseYear = getStartYearNum(fy);
-      const smIdx = parseInt(document.getElementById('startMonth').value, 10);
-      const sd = parseInt(document.getElementById('startDay').value, 10);
-      const emIdx = parseInt(document.getElementById('endMonth').value, 10);
-      const ed = parseInt(document.getElementById('endDay').value, 10);
-
-      const sfm = FISCAL_MONTHS[smIdx];
-      const efm = FISCAL_MONTHS[emIdx];
+      const sfm = FISCAL_MONTHS[selStartMonthIdx];
+      const efm = FISCAL_MONTHS[selEndMonthIdx];
       const sy = baseYear + sfm.yearOffset;
       const ey = baseYear + efm.yearOffset;
 
-      const sCode = `${sd}-${String(sfm.mNum).padStart(2, '0')}-${sy}`;
-      const eCode = `${ed}-${String(efm.mNum).padStart(2, '0')}-${ey}`;
+      const sCode = `${selStartDay}-${String(sfm.mNum).padStart(2, '0')}-${sy}`;
+      const eCode = `${selEndDay}-${String(efm.mNum).padStart(2, '0')}-${ey}`;
 
       const cal = buildFiscalCalendar(fy);
       const sObj = cal.find(c => c.code === sCode);
@@ -935,6 +1371,7 @@
     function updateCalculatedPreview() {
       const { sObj, eObj } = getFormDates();
       const rate = parseFloat(document.getElementById('mRate').value || '0');
+      const extra = parseFloat(document.getElementById('mExtraCost').value || '0');
       const banner = document.getElementById('dateCalcBanner');
       if (!sObj || !eObj) return;
 
@@ -944,12 +1381,75 @@
         return;
       }
       const days = (eObj.serial - sObj.serial) + 1;
-      const total = days * rate;
+      const perDiemSum = days * rate;
+      const total = perDiemSum + extra;
       banner.className = 'alert alert-info';
-      banner.innerHTML = `የጉዞ ጊዜ፡ <b>${days} ቀን</b> (${sObj.code} እስከ ${eObj.code})<br>ጠቅላላ ክፍያ፡ <b>${total.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2})} ብር</b>`;
+      banner.innerHTML = `የጉዞ ጊዜ፡ <b>${days} ቀን</b> (${sObj.code} እስከ ${eObj.code})<br>ጠቅላላ ክፍያ፡ <b>${total.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2})} ብር</b> ${extra > 0 ? `(አበል ${perDiemSum.toLocaleString()} + ተጨማሪ ${extra.toLocaleString()})` : ''}`;
     }
 
-    // Handle 2-4 Page Photo / PDF Attachment Selection
+    // Start New vs Edit Existing Mission
+    function startNewMissionForm() {
+      document.getElementById('editingMissionId').value = '';
+      document.getElementById('formCardTitle').textContent = 'አዲስ የሚሽን / የውሎ አበል መመዝገቢያ';
+      document.getElementById('saveMissionBtn').textContent = '💾 መረጃውን አስቀምጥ';
+      document.getElementById('cancelEditBtn').style.display = 'none';
+      document.getElementById('formAlert').style.display = 'none';
+      document.getElementById('missionForm').reset();
+      document.getElementById('mExtraCost').value = '0';
+      if (profile.defaultRate) document.getElementById('mRate').value = profile.defaultRate;
+      pendingUploadFiles = [];
+      renderSelectedFilesPreview();
+      renderVisualDatePickers();
+      switchTab('add');
+    }
+
+    async function editMission(id) {
+      const m = missions.find(x => x.id === id);
+      if (!m) return;
+
+      // Ensure fiscal year selector matches the mission's fiscal year
+      document.getElementById('fiscalYearSelect').value = m.fy;
+      document.getElementById('editingMissionId').value = m.id;
+      document.getElementById('formCardTitle').textContent = '✏️ የሚሽን መረጃ ማስተካከያ (Edit)';
+      document.getElementById('saveMissionBtn').textContent = '✅ ማስተካከያውን አስቀምጥ';
+      document.getElementById('cancelEditBtn').style.display = 'inline-flex';
+      document.getElementById('formAlert').style.display = 'none';
+
+      document.getElementById('mReason').value = m.reason;
+      document.getElementById('mDestText').value = m.dest;
+      document.getElementById('mDestSelect').value = DESTINATIONS.includes(m.dest) ? m.dest : '';
+      document.getElementById('mRate').value = m.rate;
+      document.getElementById('mExtraCost').value = m.extraCost || 0;
+      document.getElementById('mDocNo').value = m.docNo || '';
+      document.getElementById('mPayment').value = m.payment;
+      document.getElementById('mNote').value = m.note || '';
+
+      // Map startDate & endDate back to month index and day
+      const sParsed = parseEthCode(m.startDate);
+      const eParsed = parseEthCode(m.endDate);
+      if (sParsed) {
+        const idx = FISCAL_MONTHS.findIndex(fm => fm.mNum === sParsed.month);
+        if (idx !== -1) selStartMonthIdx = idx;
+        selStartDay = sParsed.day;
+      }
+      if (eParsed) {
+        const idx = FISCAL_MONTHS.findIndex(fm => fm.mNum === eParsed.month);
+        if (idx !== -1) selEndMonthIdx = idx;
+        selEndDay = eParsed.day;
+      }
+
+      pendingUploadFiles = await getAttachmentsFromDB(m.id);
+      renderSelectedFilesPreview();
+      renderVisualDatePickers();
+      switchTab('add');
+    }
+
+    function cancelEditMode() {
+      startNewMissionForm();
+      switchTab('list');
+    }
+
+    // File Attachment Selection (2-4 Pages Photo / PDF)
     function handleFileSelection(e) {
       const files = Array.from(e.target.files || []);
       if (pendingUploadFiles.length + files.length > 4) {
@@ -995,6 +1495,7 @@
       const alertBox = document.getElementById('formAlert');
       alertBox.style.display = 'none';
 
+      const editId = document.getElementById('editingMissionId').value || "";
       const { fy, sObj, eObj } = getFormDates();
       if (!sObj || !eObj || eObj.serial < sObj.serial) {
         alertBox.textContent = '⚠️ እባክዎ ትክክለኛ መነሻና መመለሻ ቀን ይምረጡ።';
@@ -1002,7 +1503,7 @@
         return;
       }
 
-      const booked = getBookedSerialSet(fy);
+      const booked = getBookedSerialSet(fy, editId);
       for (let s = sObj.serial; s <= eObj.serial; s++) {
         if (booked.has(s)) {
           const cal = buildFiscalCalendar(fy);
@@ -1013,31 +1514,27 @@
         }
       }
 
-      let dest = document.getElementById('mDest').value;
-      if (dest === '__CUSTOM__') {
-        dest = document.getElementById('mCustomDest').value.trim();
-        if (!dest) {
-          alertBox.textContent = '⚠️ እባክዎ የመዳረሻ ቦታውን ስም ይጻፉ።';
-          alertBox.style.display = 'block';
-          return;
-        }
+      const dest = document.getElementById('mDestText').value.trim();
+      if (!dest) {
+        alertBox.textContent = '⚠️ እባክዎ የጉዞ መዳረሻ ቦታ ይምረጡ ወይም ይጻፉ።';
+        alertBox.style.display = 'block';
+        return;
       }
 
       const reason = document.getElementById('mReason').value.trim();
       const rate = parseFloat(document.getElementById('mRate').value || '0');
+      const extraCost = parseFloat(document.getElementById('mExtraCost').value || '0');
       const days = (eObj.serial - sObj.serial) + 1;
-      const total = days * rate;
+      const total = (days * rate) + extraCost;
       const payment = document.getElementById('mPayment').value;
       const isPending = payment.includes('ያል-ተወዳደቀ');
       const docNo = document.getElementById('mDocNo').value.trim();
       const note = document.getElementById('mNote').value.trim();
-      const missionId = 'm_' + Date.now();
+      const missionId = editId || ('m_' + Date.now());
 
-      if (pendingUploadFiles.length > 0) {
-        await saveAttachmentsToDB(missionId, pendingUploadFiles);
-      }
+      await saveAttachmentsToDB(missionId, pendingUploadFiles);
 
-      missions.push({
+      const record = {
         id: missionId,
         fy,
         reason,
@@ -1046,24 +1543,36 @@
         endDate: eObj.code,
         days,
         rate,
+        extraCost,
         total,
         payment,
         status: isPending ? 'ያል-ተወዳደቀ' : 'የተወዳደቀ',
         docNo,
         note,
         fileCount: pendingUploadFiles.length
-      });
+      };
+
+      if (editId) {
+        const idx = missions.findIndex(x => x.id === editId);
+        if (idx !== -1) missions[idx] = record;
+      } else {
+        missions.push(record);
+      }
 
       localStorage.setItem(STORAGE_KEY, JSON.stringify(missions));
+      document.getElementById('editingMissionId').value = '';
+      document.getElementById('formCardTitle').textContent = 'አዲስ የሚሽን / የውሎ አበል መመዝገቢያ';
+      document.getElementById('saveMissionBtn').textContent = '💾 መረጃውን አስቀምጥ';
+      document.getElementById('cancelEditBtn').style.display = 'none';
       pendingUploadFiles = [];
       renderSelectedFilesPreview();
       document.getElementById('missionForm').reset();
+      document.getElementById('mExtraCost').value = '0';
       if (profile.defaultRate) document.getElementById('mRate').value = profile.defaultRate;
-      document.getElementById('mCustomDest').style.display = 'none';
-      populateDays('start');
-      populateDays('end');
+      selectedReportIds = null;
+      renderVisualDatePickers();
       renderAll();
-      checkReminders(true);
+      evaluateSmartNotifications(true);
       switchTab('list');
     }
 
@@ -1074,7 +1583,7 @@
         missions[idx].payment = missions[idx].payment.replace('(ያል-ተወዳደቀ)', '(የተወዳደቀ)');
         localStorage.setItem(STORAGE_KEY, JSON.stringify(missions));
         renderAll();
-        checkReminders(false);
+        evaluateSmartNotifications(false);
       }
     }
 
@@ -1083,10 +1592,10 @@
       missions = missions.filter(m => m.id !== id);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(missions));
       await deleteAttachmentsFromDB(id);
-      populateDays('start');
-      populateDays('end');
+      selectedReportIds = null;
+      renderVisualDatePickers();
       renderAll();
-      checkReminders(false);
+      evaluateSmartNotifications(false);
     }
 
     async function openAttachmentsModal(missionId, title) {
@@ -1123,7 +1632,7 @@
       document.getElementById('viewerModal').classList.remove('open');
     }
 
-    // 4. Smart 2-Hour Repeating Reminder & Deadline Urgency Engine
+    // 4. Smart Event-Driven System Notification Engine
     function getDeadlineUrgency(endDateStr) {
       const endObj = parseEthCode(endDateStr);
       if (!endObj) return { state: 'PENDING', diffDays: 0 };
@@ -1137,7 +1646,28 @@
       return { state: 'UPCOMING', diffDays: diff };
     }
 
-    function checkReminders(forceImmediate = false) {
+    async function pushPhoneNotificationBar(title, bodyText) {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      try {
+        if ('serviceWorker' in navigator) {
+          const reg = await navigator.serviceWorker.ready;
+          if (reg && reg.showNotification) {
+            await reg.showNotification(title, {
+              body: bodyText,
+              icon: './icon-192.png',
+              badge: './icon-192.png',
+              tag: 'per-diem-settlement-reminder',
+              renotify: true,
+              requireInteraction: true
+            });
+            return;
+          }
+        }
+        new Notification(title, { body: bodyText, icon: './icon-192.png' });
+      } catch (e) {}
+    }
+
+    function evaluateSmartNotifications(forcePush = false) {
       const banner = document.getElementById('reminderBanner');
       const allPending = missions.filter(m => m.status === 'ያል-ተወዳደቀ');
 
@@ -1147,22 +1677,24 @@
       }
 
       const now = Date.now();
-      const TWO_HOURS_MS = 2 * 60 * 60 * 1000;
-
-      if (!forceImmediate && reminderState.snoozedUntil && now < reminderState.snoozedUntil) {
+      if (!forcePush && reminderState.snoozedUntil && now < reminderState.snoozedUntil) {
         banner.style.display = 'none';
         return;
       }
 
-      // Build detailed alert messages
       const messages = [];
+      let hasCriticalDeadline = false;
+
       allPending.forEach(m => {
         const urg = getDeadlineUrgency(m.endDate);
         if (urg.state === 'OVERDUE') {
+          hasCriticalDeadline = true;
           messages.push(`🚨 <b>«${escapeHtml(m.reason)}»</b> (${m.startDate} እስከ ${m.endDate}) — <b>አወዳድቅ! ቀኑ አልቋል</b> (በ ${urg.diffDays} ቀን አልፏል)።`);
         } else if (urg.state === 'DUE_TODAY') {
+          hasCriticalDeadline = true;
           messages.push(`⏰ <b>«${escapeHtml(m.reason)}»</b> — <b>ዛሬ የመጨረሻው የማወራረጃ ቀን ነው!</b> (${m.endDate})`);
         } else if (urg.state === 'ONE_DAY_LEFT') {
+          hasCriticalDeadline = true;
           messages.push(`⚠️ <b>«${escapeHtml(m.reason)}»</b> (${m.endDate}) — <b>1 ቀን ብቻ ቀርቶታል!</b> በነገውና በቀጣዮቹ ቀናት ያወራርዱ።`);
         } else {
           messages.push(`📌 <b>«${escapeHtml(m.reason)}»</b> (${m.total.toLocaleString()} ብር) — ያልተወዳደቀ ቀሪ ሂሳብ (${urg.diffDays} ቀን ቀርቶታል)።`);
@@ -1172,21 +1704,22 @@
       document.getElementById('reminderText').innerHTML = messages.join('<br>');
       banner.style.display = 'block';
 
-      // Trigger OS-level Notification if permitted & at least 2 hours passed since last OS push
-      if ('Notification' in window && Notification.permission === 'granted') {
-        if (forceImmediate || (now - (reminderState.lastShownAt || 0)) >= TWO_HOURS_MS) {
-          const plainText = messages.map(x => x.replace(/<[^>]+>/g, '')).join('\n');
-          try {
-            new Notification('🔔 የውሎ አበል ማወራረጃ ማስታወሻ', { body: plainText, icon: './icon.svg' });
-            reminderState.lastShownAt = now;
-            localStorage.setItem(REMINDER_KEY, JSON.stringify(reminderState));
-          } catch (e) {}
-        }
+      const todayCode = getTodayEthObj().code;
+      const signature = `${todayCode}_${allPending.map(x => x.id + ':' + getDeadlineUrgency(x.endDate).state).join('|')}`;
+
+      if (forcePush || reminderState.lastNotifiedSig !== signature) {
+        const plainBody = messages.map(x => x.replace(/<[^>]+>/g, '')).join('\n');
+        const pushTitle = hasCriticalDeadline
+          ? '🚨 አስቸኳይ የውሎ አበል ማወራረጃ ማስታወሻ!'
+          : '🔔 ያልተወራረደ የውሎ አበል አለዎት';
+        pushPhoneNotificationBar(pushTitle, plainBody);
+        reminderState.lastNotifiedSig = signature;
+        localStorage.setItem(REMINDER_KEY, JSON.stringify(reminderState));
       }
     }
 
-    function snoozeReminder2Hours() {
-      reminderState.snoozedUntil = Date.now() + (2 * 60 * 60 * 1000);
+    function snoozeReminderUntilTomorrow() {
+      reminderState.snoozedUntil = Date.now() + (18 * 60 * 60 * 1000);
       localStorage.setItem(REMINDER_KEY, JSON.stringify(reminderState));
       document.getElementById('reminderBanner').style.display = 'none';
     }
@@ -1199,29 +1732,35 @@
     }
 
     function resetReminderPrefs() {
-      reminderState = { dismissedForever: false, snoozedUntil: 0, lastShownAt: 0 };
+      reminderState = { dismissedForever: false, snoozedUntil: 0, lastNotifiedSig: "" };
       localStorage.setItem(REMINDER_KEY, JSON.stringify(reminderState));
-      checkReminders(true);
-      alert('✅ የማወራረጃ ማስታወሻ (በየ2 ሰዓቱ የሚመጣ) እንደገና ነቅቷል።');
+      evaluateSmartNotifications(true);
+      alert('✅ የስልክ ማስታወሻ (Notification) እንደገና ነቅቷል።');
     }
 
     function requestSystemNotification() {
       if (!('Notification' in window)) {
-        alert('ይህ ብራውዘር የስልክ ማስታወቂያ (System Notification) አይደግፍም፤ ነገር ግን አፑ ውስጥ ከላይ በቀይ ማስጠንቀቂያ ያሳይዎታል።');
+        alert('ይህ ብራውዘር የስልክ Notification Bar አይደግፍም፤ ነገር ግን አፑ ውስጥ ከላይ በቀይ ማስጠንቀቂያ ያሳይዎታል።');
         return;
       }
       Notification.requestPermission().then(perm => {
         if (perm === 'granted') {
-          alert('✅ ተፈቅዷል! ያልተወዳደቀ ሂሳብ ሲኖር በየ2 ሰዓቱ ስልክዎ ላይ Notification ይመጣል።');
-          checkReminders(true);
+          alert('✅ ተፈቅዷል! ያልተወዳደቀ ሂሳብ ወይም የመጨረሻ ቀን ሲደርስ ስልክዎ Notification Bar ላይ ይመጣል።');
+          evaluateSmartNotifications(true);
         } else {
-          alert('⚠️ ፈቃድ አልተሰጠም። ከብራውዘር ቅንብር (Site Settings -> Notifications) መፍቀድ ይችላሉ።');
+          alert('⚠️ ፈቃድ አልተሰጠም። ከስልክዎ ብራውዘር ቅንብር (Site Settings -> Notifications) መፍቀድ ይችላሉ።');
         }
       });
     }
 
-    // Periodic 1-minute check so if the 2-hour snooze expires while open, it pops back up automatically
-    setInterval(() => checkReminders(false), 60 * 1000);
+    document.addEventListener('click', function autoAskNotifOnce() {
+      if ('Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission().then(perm => {
+          if (perm === 'granted') evaluateSmartNotifications(true);
+        }).catch(() => {});
+      }
+      document.removeEventListener('click', autoAskNotifOnce);
+    }, { once: true });
 
     function viewPendingFromReminder() {
       setListFilter('PENDING');
@@ -1246,12 +1785,63 @@
         document.getElementById('tab-' + t).classList.toggle('active', t === name);
         document.getElementById('nav-' + t).classList.toggle('active', t === name);
       });
-      if (name === 'add') { populateDays('start'); populateDays('end'); }
-      if (name === 'history') renderHistory();
+      if (name === 'add') renderVisualDatePickers();
+      if (name === 'history') { renderHistory(); renderYearCalendarView(); }
+    }
+
+    function toggleHistorySubView(viewName) {
+      document.getElementById('subChipArchive').classList.toggle('active', viewName === 'ARCHIVE');
+      document.getElementById('subChipYearCal').classList.toggle('active', viewName === 'CALENDAR');
+      document.getElementById('archiveSubPanel').style.display = (viewName === 'ARCHIVE') ? 'block' : 'none';
+      document.getElementById('yearCalSubPanel').style.display = (viewName === 'CALENDAR') ? 'block' : 'none';
+      if (viewName === 'CALENDAR') renderYearCalendarView();
+    }
+
+    function renderYearCalendarView() {
+      const fy = getSelectedFY();
+      document.getElementById('calPanelYearLabel').textContent = fy;
+      const baseYear = getStartYearNum(fy);
+      const cal = buildFiscalCalendar(fy);
+      const fyMissions = missions.filter(m => m.fy === fy);
+
+      const serialToMission = {};
+      const mapCodeToSerial = {};
+      cal.forEach(c => mapCodeToSerial[c.code] = c.serial);
+      fyMissions.forEach(m => {
+        const s1 = mapCodeToSerial[m.startDate];
+        const s2 = mapCodeToSerial[m.endDate];
+        if (s1 && s2) {
+          for (let s = s1; s <= s2; s++) serialToMission[s] = m;
+        }
+      });
+
+      const grid = document.getElementById('yearCalendarGrid');
+      grid.innerHTML = FISCAL_MONTHS.map(fm => {
+        const y = baseYear + fm.yearOffset;
+        const maxD = (fm.mNum === 13) ? getPagumeDays(y) : 30;
+        let daysHtml = '';
+        for (let d = 1; d <= maxD; d++) {
+          const code = `${d}-${String(fm.mNum).padStart(2, '0')}-${y}`;
+          const serial = mapCodeToSerial[code];
+          const m = serialToMission[serial];
+          if (m) {
+            daysHtml += `<div class="mini-day taken" title="${escapeHtml(m.reason)}" onclick="alert('📅 ${code} ዓ.ም\\n🧭 ጉዞ፡ ${escapeHtml(m.reason)}\\n📍 መዳረሻ፡ ${escapeHtml(m.dest)}\\n💰 ሁኔታ፡ ${m.status}')">${d}</div>`;
+          } else {
+            daysHtml += `<div class="mini-day">${d}</div>`;
+          }
+        }
+        return `
+          <div class="mini-month-card">
+            <div class="mini-month-title">${fm.name} ${y} ዓ.ም</div>
+            <div class="mini-days-grid">${daysHtml}</div>
+          </div>
+        `;
+      }).join('');
     }
 
     function changeFiscalYear() {
-      initSelectors();
+      selectedReportIds = null;
+      renderVisualDatePickers();
       renderAll();
     }
 
@@ -1269,6 +1859,8 @@
         statusBadge = `<span class="badge badge-warn">⚠️ ያል-ተወዳደቀ</span>`;
       }
 
+      const extraVal = parseFloat(m.extraCost || 0);
+
       return `
         <div class="mission-item ${isOverdue ? 'overdue' : (isPending ? 'pending' : '')}">
           <div class="m-head">
@@ -1279,13 +1871,15 @@
             ${showYearTag ? `🗓️ <b>በጀት ዓመት፡</b> ${m.fy} ዓ.ም<br>` : ''}
             📍 <b>መዳረሻ፡</b> ${escapeHtml(m.dest)}<br>
             📅 <b>ቀን፡</b> ${m.startDate} እስከ ${m.endDate} (<b>${m.days} ቀን</b>)<br>
-            💰 <b>ክፍያ፡</b> ${m.total.toLocaleString('en-US', {minimumFractionDigits:2})} ብር (${m.rate} × ${m.days})<br>
+            💰 <b>ክፍያ፡</b> ${m.total.toLocaleString('en-US', {minimumFractionDigits:2})} ብር (${m.rate} × ${m.days}${extraVal > 0 ? ' + ተጨማሪ ' + extraVal.toLocaleString() : ''})<br>
             💳 <b>አይነት፡</b> ${escapeHtml(m.payment)} ${m.docNo ? '| ሰነድ፡ <b>' + escapeHtml(m.docNo) + '</b>' : ''}
             ${m.note ? '<br>📝 ' + escapeHtml(m.note) : ''}
           </div>
           <div class="m-actions">
-            ${isPending ? `<button type="button" class="btn btn-success btn-sm" onclick="settleMission('${m.id}')">✓ አወራርድ (Settle)</button>` : ''}
-            ${m.fileCount > 0 ? `<button type="button" class="btn btn-outline btn-sm" onclick="openAttachmentsModal('${m.id}', '${escapeHtml(m.reason)}')">📎 ሰነዶች እይ (${m.fileCount})</button>` : ''}
+            ${isPending ? `<button type="button" class="btn btn-success btn-sm" onclick="settleMission('${m.id}')">✓ አወራርድ</button>` : ''}
+            <button type="button" class="btn btn-outline btn-sm" onclick="editMission('${m.id}')">✏️ አስተካክል</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="shareSingleTripPDF('${m.id}')">📤 PDF</button>
+            ${m.fileCount > 0 ? `<button type="button" class="btn btn-outline btn-sm" onclick="openAttachmentsModal('${m.id}', '${escapeHtml(m.reason)}')">📎 ሰነዶች (${m.fileCount})</button>` : ''}
             <button type="button" class="btn btn-danger btn-sm" onclick="deleteMission('${m.id}')">ሰርዝ</button>
           </div>
         </div>
@@ -1306,26 +1900,59 @@
         document.getElementById('welcomeBanner').style.display = 'block';
       }
 
-      document.getElementById('todayEthDisplay').textContent = `የዛሬ የኢትዮጵያ ቀን፡ ${todayEth.code} ዓ.ም`;
+      document.getElementById('heroYearLabel').textContent = `${fy} ዓ.ም`;
+      document.getElementById('todayEthDisplay').textContent = `ዛሬ፡ ${todayEth.code}`;
+
+      // Check if user is currently on an active field trip today
+      const todayAbs = ethToAbsoluteDayNumber(todayObjOrFallback().day, todayObjOrFallback().month, todayObjOrFallback().year);
+      function todayObjOrFallback() { return todayEth; }
+      const activeTrip = missions.find(m => {
+        const s = parseEthCode(m.startDate);
+        const e = parseEthCode(m.endDate);
+        if (!s || !e) return false;
+        const sAbs = ethToAbsoluteDayNumber(s.day, s.month, s.year);
+        const eAbs = ethToAbsoluteDayNumber(e.day, e.month, e.year);
+        return todayAbs >= sAbs && todayAbs <= eAbs;
+      });
+      const activeBanner = document.getElementById('activeTripBanner');
+      if (activeTrip) {
+        const e = parseEthCode(activeTrip.endDate);
+        const remDays = ethToAbsoluteDayNumber(e.day, e.month, e.year) - todayAbs;
+        activeBanner.innerHTML = `🧭 <b>በመስክ ጉዞ ላይ ነዎት፡</b> «${escapeHtml(activeTrip.reason)}» (${escapeHtml(activeTrip.dest)}) — እስከ መመለሻ ቀን <b>${remDays} ቀን</b> ይቀራል።`;
+        activeBanner.style.display = 'block';
+      } else {
+        activeBanner.style.display = 'none';
+      }
 
       const totalTrips = fyMissions.length;
       const totalDays = fyMissions.reduce((s, m) => s + m.days, 0);
       const totalAmount = fyMissions.reduce((s, m) => s + m.total, 0);
-      const pendingAmount = fyMissions.filter(m => m.status === 'ያል-ተወዳደቀ').reduce((s, m) => s + m.total, 0);
+      const pendingList = fyMissions.filter(m => m.status === 'ያል-ተወዳደቀ');
+      const settledList = fyMissions.filter(m => m.status !== 'ያል-ተወዳደቀ');
+      const pendingAmount = pendingList.reduce((s, m) => s + m.total, 0);
       const settledAmount = totalAmount - pendingAmount;
+      const overdueCount = pendingList.filter(m => getDeadlineUrgency(m.endDate).state === 'OVERDUE').length;
       const pct = totalAmount > 0 ? Math.round((settledAmount / totalAmount) * 100) : 100;
 
       document.getElementById('kpiTrips').textContent = `${totalTrips} ጉዞ`;
       document.getElementById('kpiDays').textContent = `${totalDays} ቀን`;
       document.getElementById('kpiTotal').textContent = `${totalAmount.toLocaleString('en-US', {minimumFractionDigits:2})} ብር`;
+      document.getElementById('heroSettledAmt').textContent = `${settledAmount.toLocaleString('en-US', {minimumFractionDigits:2})} ብር`;
       document.getElementById('kpiPending').textContent = `${pendingAmount.toLocaleString('en-US', {minimumFractionDigits:2})} ብር`;
-      document.getElementById('settlementPctText').textContent = `${pct}% ተወራርዷል`;
-      document.getElementById('settlementProgressFill').style.width = `${pct}%`;
+      document.getElementById('kpiRatePct').textContent = `${pct}%`;
       document.getElementById('dashYearBadge').textContent = `${fy} ዓ.ም`;
+
+      const circumference = 251.2;
+      const offset = circumference - (pct / 100) * circumference;
+      document.getElementById('donutCircle').style.strokeDashoffset = offset;
+      document.getElementById('donutPctLabel').textContent = `${pct}%`;
+      document.getElementById('statSettledCount').textContent = settledList.length;
+      document.getElementById('statPendingCount').textContent = pendingList.length;
+      document.getElementById('statOverdueCount').textContent = overdueCount;
 
       const recentEl = document.getElementById('recentList');
       if (fyMissions.length === 0) {
-        recentEl.innerHTML = `<div style="text-align:center; color:var(--muted); font-size:13px; padding:18px 0;">በ ${fy} ዓ.ም የተመዘገበ የመስክ ጉዞ የለም። «+ አዲስ ጉዞ» በመንካት ይጀምሩ።</div>`;
+        recentEl.innerHTML = `<div style="text-align:center; color:var(--muted); font-size:13px; padding:18px 0;">በ ${fy} ዓ.ም የተመዘገበ የመስክ ጉዞ የለም። «➕ አዲስ ጉዞ» በመንካት ይጀምሩ።</div>`;
       } else {
         recentEl.innerHTML = fyMissions.slice().reverse().slice(0, 3).map(m => renderMissionCard(m, false)).join('');
       }
@@ -1349,17 +1976,33 @@
         listEl.innerHTML = filtered.map(m => renderMissionCard(m, false)).join('');
       }
 
-      // Report Table
+      renderReportTable();
+      renderHistory();
+      renderYearCalendarView();
+    }
+
+    function renderReportTable() {
+      const fy = getSelectedFY();
+      let repMissions = missions.filter(m => m.fy === fy);
+      if (Array.isArray(selectedReportIds)) {
+        repMissions = missions.filter(m => selectedReportIds.includes(m.id));
+      }
+
+      const totalTrips = repMissions.length;
+      const totalDays = repMissions.reduce((s, m) => s + m.days, 0);
+      const totalAmount = repMissions.reduce((s, m) => s + m.total, 0);
+      const pendingAmount = repMissions.filter(m => m.status === 'ያል-ተወዳደቀ').reduce((s, m) => s + m.total, 0);
+
       document.getElementById('repOrg').textContent = profile.org || 'የመንግስት / የግል ተቋም የውሎ አበል ሪፖርት';
       document.getElementById('repYear').textContent = `${fy} ዓ.ም`;
       document.getElementById('repUser').textContent = `ሰራተኛ፡ ${profile.name || 'ያልተገለጸ'} | የሥራ ክፍል፡ ${profile.dept || 'ያልተገለጸ'}`;
       document.getElementById('repSummaryText').textContent = `ጠቅላላ ጉዞ፡ ${totalTrips} | ጠቅላላ ቀናት፡ ${totalDays} | ጠቅላላ ወጪ፡ ${totalAmount.toLocaleString('en-US', {minimumFractionDigits:2})} ብር | ያልተወዳደቀ ቀሪ፡ ${pendingAmount.toLocaleString('en-US', {minimumFractionDigits:2})} ብር`;
 
       const tbody = document.getElementById('reportTableBody');
-      if (fyMissions.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--muted);">በዚህ በጀት ዓመት የተመዘገበ ዳታ የለም</td></tr>`;
+      if (repMissions.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; color:var(--muted);">የተመረጠ የጉዞ ዳታ የለም</td></tr>`;
       } else {
-        tbody.innerHTML = fyMissions.map((m, i) => `
+        tbody.innerHTML = repMissions.map((m, i) => `
           <tr>
             <td>${i + 1}</td>
             <td>${escapeHtml(m.reason)}</td>
@@ -1367,13 +2010,13 @@
             <td>${m.startDate} - ${m.endDate}</td>
             <td>${m.days}</td>
             <td>${m.rate.toFixed(2)}</td>
+            <td>${(m.extraCost || 0).toFixed(2)}</td>
             <td>${m.total.toFixed(2)}</td>
             <td>${m.status}</td>
             <td>${m.fileCount > 0 ? m.fileCount + ' ገጽ' : '-'}</td>
           </tr>
         `).join('');
       }
-      renderHistory();
     }
 
     function renderHistory() {
@@ -1399,7 +2042,319 @@
       }
     }
 
-    // Profile & Dark Mode
+    // 5. Selective 1-Page PDF Report Generator & Direct Telegram/Email File Share
+    function openShareSelectModal() {
+      const fy = getSelectedFY();
+      const fyMissions = missions.filter(m => m.fy === fy);
+      if (fyMissions.length === 0) {
+        alert('⚠️ በዚህ በጀት ዓመት ውስጥ የሚጋራ ጉዞ የለም።');
+        return;
+      }
+      const listEl = document.getElementById('shareTripsChecklist');
+      listEl.innerHTML = fyMissions.map(m => `
+        <label class="select-trip-row">
+          <input type="checkbox" class="share-trip-cb" value="${m.id}" checked />
+          <div style="font-size:12px;">
+            <div style="font-weight:700;">${escapeHtml(m.reason)}</div>
+            <div style="color:var(--muted);">${escapeHtml(m.dest)} | ${m.startDate} - ${m.endDate} (${m.total.toLocaleString()} ብር)</div>
+          </div>
+        </label>
+      `).join('');
+      document.getElementById('shareSelectModal').classList.add('open');
+    }
+
+    function closeShareSelectModal() {
+      document.getElementById('shareSelectModal').classList.remove('open');
+    }
+
+    function toggleAllShareCheckboxes(state) {
+      document.querySelectorAll('.share-trip-cb').forEach(cb => cb.checked = state);
+    }
+
+    function shareSingleTripPDF(missionId) {
+      selectedReportIds = [missionId];
+      renderReportTable();
+      buildAndShareSinglePagePDF([missions.find(m => m.id === missionId)], true);
+    }
+
+    function generateAndSharePDF(shareViaSystem) {
+      const checkedIds = Array.from(document.querySelectorAll('.share-trip-cb:checked')).map(cb => cb.value);
+      if (checkedIds.length === 0) {
+        alert('⚠️ እባክዎ ቢያንስ 1 ጉዞ ይምረጡ።');
+        return;
+      }
+      selectedReportIds = checkedIds;
+      renderReportTable();
+      closeShareSelectModal();
+      const chosen = missions.filter(m => checkedIds.includes(m.id));
+      buildAndShareSinglePagePDF(chosen, shareViaSystem);
+    }
+
+    function printSelectedReport() {
+      renderReportTable();
+      switchTab('report');
+      setTimeout(() => window.print(), 200);
+    }
+
+    async function buildAndShareSinglePagePDF(chosenMissions, shareViaSystem) {
+      if (!chosenMissions || chosenMissions.length === 0) return;
+      const fy = chosenMissions[0].fy || getSelectedFY();
+      const totalDays = chosenMissions.reduce((s, m) => s + m.days, 0);
+      const totalAmount = chosenMissions.reduce((s, m) => s + m.total, 0);
+      const pendingAmount = chosenMissions.filter(m => m.status === 'ያል-ተወዳደቀ').reduce((s, m) => s + m.total, 0);
+
+      const W = 1240, H = 1754;
+      const canvas = document.createElement('canvas');
+      canvas.width = W; canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = '#1e3a8a';
+      ctx.fillRect(50, 50, W - 100, 115);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 28px "Noto Sans Ethiopic", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(profile.org || 'የመስክ ጉዞ እና የውሎ አበል አፈጻጸም ሪፖርት', W / 2, 102);
+      ctx.font = '20px "Noto Sans Ethiopic", sans-serif';
+      ctx.fillStyle = '#dbeafe';
+      ctx.fillText(`የበጀት ዓመት፡ ${fy} ዓ.ም  |  ባለ 1 ገጽ የውሎ አበል ሪፖርት`, W / 2, 142);
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 20px "Noto Sans Ethiopic", sans-serif';
+      ctx.fillText(`ሰራተኛ፡ ${profile.name || 'ያልተገለጸ'}`, 60, 210);
+      ctx.fillText(`የሥራ ክፍል፡ ${profile.dept || 'ያልተገለጸ'}`, 640, 210);
+
+      ctx.fillStyle = '#f1f5f9';
+      ctx.fillRect(50, 232, W - 100, 54);
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.strokeRect(50, 232, W - 100, 54);
+      ctx.fillStyle = '#1e3a8a';
+      ctx.font = 'bold 19px "Noto Sans Ethiopic", sans-serif';
+      ctx.fillText(
+        `ጉዞ፡ ${chosenMissions.length}   |   ቀናት፡ ${totalDays}   |   ጠቅላላ ወጪ፡ ${totalAmount.toLocaleString('en-US',{minimumFractionDigits:2})} ብር   |   ያልተወራረደ፡ ${pendingAmount.toLocaleString('en-US',{minimumFractionDigits:2})} ብር`,
+        68, 266
+      );
+
+      let y = 315;
+      const cols = [50, 105, 425, 685, 885, 955, 1075, 1190];
+      const headers = ['ተ.ቁ', 'የጉዞው ምክንያት', 'መዳረሻ', 'ከ - እስከ', 'ቀን', 'ጠቅላላ ብር', 'ሁኔታ'];
+      ctx.fillStyle = '#1e3a8a';
+      ctx.fillRect(50, y, W - 100, 46);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 17px "Noto Sans Ethiopic", sans-serif';
+      headers.forEach((h, idx) => {
+        ctx.fillText(h, cols[idx] + 8, y + 30);
+      });
+      y += 46;
+
+      const maxRows = Math.min(chosenMissions.length, 24);
+      const rowH = Math.min(46, Math.floor(1100 / Math.max(maxRows, 1)));
+      ctx.font = '16px "Noto Sans Ethiopic", sans-serif';
+
+      chosenMissions.slice(0, maxRows).forEach((m, i) => {
+        ctx.fillStyle = (i % 2 === 0) ? '#ffffff' : '#f8fafc';
+        ctx.fillRect(50, y, W - 100, rowH);
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.strokeRect(50, y, W - 100, rowH);
+
+        const rowVals = [
+          String(i + 1),
+          m.reason.slice(0, 26),
+          m.dest.slice(0, 20),
+          `${m.startDate} - ${m.endDate}`,
+          String(m.days),
+          m.total.toLocaleString('en-US', {minimumFractionDigits:2}),
+          m.status
+        ];
+        rowVals.forEach((val, idx) => {
+          if (idx === 6) ctx.fillStyle = (m.status === 'ያል-ተወዳደቀ') ? '#b45309' : '#059669';
+          else ctx.fillStyle = '#0f172a';
+          ctx.fillText(val, cols[idx] + 8, y + Math.floor(rowH * 0.65));
+        });
+        y += rowH;
+      });
+
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.beginPath();
+      ctx.moveTo(50, H - 80);
+      ctx.lineTo(W - 50, H - 80);
+      ctx.stroke();
+
+      ctx.fillStyle = '#334155';
+      ctx.font = 'bold 16px "Noto Sans Ethiopic", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('© copyright 2019 | 👤 Robel Eshete   |   ✉️ robelhi35@gmail.com   |   📞 +251913405926', W / 2, H - 45);
+
+      const jpegDataUrl = canvas.toDataURL('image/jpeg', 0.92);
+      const pdfBlob = createSinglePagePDFFromJpeg(jpegDataUrl, W, H);
+      const fileName = `የውሎ_አበል_ሪፖርት_${fy.replace('/','-')}.pdf`;
+      const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
+
+      if (shareViaSystem && navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+        try {
+          await navigator.share({
+            title: 'የውሎ አበል ሪፖርት (PDF)',
+            text: `የውሎ አበል ሪፖርት (${fy} ዓ.ም) - ${profile.name || ''}`,
+            files: [pdfFile]
+          });
+          return;
+        } catch (err) {}
+      }
+
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(pdfBlob);
+      a.download = fileName;
+      a.click();
+      if (shareViaSystem) {
+        alert('📄 ባለ 1 ገጽ PDF ሪፖርቱ ወርዷል! አሁን በTelegram ወይም በEmail ፋይሉን መላክ ይችላሉ።');
+      }
+    }
+
+    function createSinglePagePDFFromJpeg(jpegDataUrl, imgW, imgH) {
+      const base64 = jpegDataUrl.split(',')[1];
+      const raw = atob(base64);
+      const imgBytes = new Uint8Array(raw.length);
+      for (let i = 0; i < raw.length; i++) imgBytes[i] = raw.charCodeAt(i);
+
+      const pageW = 595.28, pageH = 841.89;
+      const enc = new TextEncoder();
+
+      const obj1 = enc.encode("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+      const obj2 = enc.encode("2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n");
+      const obj3 = enc.encode(`3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`);
+      const obj4Header = enc.encode(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${imgW} /Height ${imgH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgBytes.length} >>\nstream\n`);
+      const obj4Footer = enc.encode("\nendstream\nendobj\n");
+      const streamContent = `q\n${pageW} 0 0 ${pageH} 0 0 cm\n/Im0 Do\nQ\n`;
+      const obj5 = enc.encode(`5 0 obj\n<< /Length ${streamContent.length} >>\nstream\n${streamContent}endstream\nendobj\n`);
+      const header = enc.encode("%PDF-1.4\n");
+
+      const parts = [header, obj1, obj2, obj3, obj4Header, imgBytes, obj4Footer, obj5];
+      const offsets = [0];
+      offsets.push(header.length);
+      offsets.push(offsets[1] + obj1.length);
+      offsets.push(offsets[2] + obj2.length);
+      offsets.push(offsets[3] + obj3.length);
+      offsets.push(offsets[4] + obj4Header.length + imgBytes.length + obj4Footer.length);
+
+      const xrefStart = offsets[5] + obj5.length;
+      let xref = `xref\n0 6\n0000000000 65535 f \n`;
+      for (let i = 1; i <= 5; i++) {
+        xref += String(offsets[i]).padStart(10, '0') + " 00000 n \n";
+      }
+      const trailer = `trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
+      const tailBytes = enc.encode(xref + trailer);
+
+      return new Blob([...parts, tailBytes], { type: 'application/pdf' });
+    }
+
+    // 6. Native Offline .XLSX (OpenXML Spreadsheet) Generator — opens cleanly in MS Excel with formatting & SUM!
+    function exportNativeExcelXLSX() {
+      const fy = getSelectedFY();
+      const fyMissions = missions.filter(m => m.fy === fy);
+      if (fyMissions.length === 0) { alert('ለማውረድ የተመዘገበ ዳታ የለም።'); return; }
+
+      const totalDays = fyMissions.reduce((s, m) => s + m.days, 0);
+      const totalExtra = fyMissions.reduce((s, m) => s + (m.extraCost || 0), 0);
+      const totalAmount = fyMissions.reduce((s, m) => s + m.total, 0);
+
+      let rowsXml = `
+        <Row ss:Height="28">
+          <Cell ss:MergeAcross="9" ss:StyleID="sTitle"><Data ss:Type="String">${xmlEsc(profile.org || 'የመስክ ጉዞ እና የውሎ አበል መመዝገቢያ')} — (${fy} ዓ.ም)</Data></Cell>
+        </Row>
+        <Row ss:Height="22">
+          <Cell ss:MergeAcross="9" ss:StyleID="sSub"><Data ss:Type="String">ሰራተኛ፡ ${xmlEsc(profile.name || '-')} | የሥራ ክፍል፡ ${xmlEsc(profile.dept || '-')}</Data></Cell>
+        </Row>
+        <Row ss:Height="24">
+          <Cell ss:StyleID="sHead"><Data ss:Type="String">ተ.ቁ</Data></Cell>
+          <Cell ss:StyleID="sHead"><Data ss:Type="String">የጉዞው ምክንያት</Data></Cell>
+          <Cell ss:StyleID="sHead"><Data ss:Type="String">የጉዞ መዳረሻ</Data></Cell>
+          <Cell ss:StyleID="sHead"><Data ss:Type="String">መነሻ ቀን (ከ)</Data></Cell>
+          <Cell ss:StyleID="sHead"><Data ss:Type="String">መመለሻ ቀን (እስከ)</Data></Cell>
+          <Cell ss:StyleID="sHead"><Data ss:Type="String">የቀን ብዛት</Data></Cell>
+          <Cell ss:StyleID="sHead"><Data ss:Type="String">የቀን ተመን</Data></Cell>
+          <Cell ss:StyleID="sHead"><Data ss:Type="String">ተጨማሪ ወጪ</Data></Cell>
+          <Cell ss:StyleID="sHead"><Data ss:Type="String">ጠቅላላ ክፍያ (ብር)</Data></Cell>
+          <Cell ss:StyleID="sHead"><Data ss:Type="String">የክፍያ ሁኔታ እና ምርመራ</Data></Cell>
+        </Row>
+      `;
+
+      fyMissions.forEach((m, i) => {
+        rowsXml += `
+          <Row ss:Height="20">
+            <Cell ss:StyleID="sCellC"><Data ss:Type="Number">${i + 1}</Data></Cell>
+            <Cell ss:StyleID="sCell"><Data ss:Type="String">${xmlEsc(m.reason)}</Data></Cell>
+            <Cell ss:StyleID="sCell"><Data ss:Type="String">${xmlEsc(m.dest)}</Data></Cell>
+            <Cell ss:StyleID="sCellC"><Data ss:Type="String">${xmlEsc(m.startDate)}</Data></Cell>
+            <Cell ss:StyleID="sCellC"><Data ss:Type="String">${xmlEsc(m.endDate)}</Data></Cell>
+            <Cell ss:StyleID="sCellC"><Data ss:Type="Number">${m.days}</Data></Cell>
+            <Cell ss:StyleID="sNum"><Data ss:Type="Number">${m.rate}</Data></Cell>
+            <Cell ss:StyleID="sNum"><Data ss:Type="Number">${m.extraCost || 0}</Data></Cell>
+            <Cell ss:StyleID="sNum"><Data ss:Type="Number">${m.total}</Data></Cell>
+            <Cell ss:StyleID="sCell"><Data ss:Type="String">${xmlEsc(m.status + (m.docNo ? ' | ' + m.docNo : '') + (m.note ? ' — ' + m.note : ''))}</Data></Cell>
+          </Row>
+        `;
+      });
+
+      rowsXml += `
+        <Row ss:Height="24">
+          <Cell ss:MergeAcross="4" ss:StyleID="sTotal"><Data ss:Type="String">ጠቅላላ ድምር</Data></Cell>
+          <Cell ss:StyleID="sTotalC"><Data ss:Type="Number">${totalDays}</Data></Cell>
+          <Cell ss:StyleID="sTotal"><Data ss:Type="String"></Data></Cell>
+          <Cell ss:StyleID="sTotalNum"><Data ss:Type="Number">${totalExtra}</Data></Cell>
+          <Cell ss:StyleID="sTotalNum"><Data ss:Type="Number">${totalAmount}</Data></Cell>
+          <Cell ss:StyleID="sTotal"><Data ss:Type="String">© Robel Eshete</Data></Cell>
+        </Row>
+      `;
+
+      const workbookXml = `<?xml version="1.0" encoding="UTF-8"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:o="urn:schemas-microsoft-com:office:office"
+ xmlns:x="urn:schemas-microsoft-com:office:excel"
+ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+ <Styles>
+  <Style ss:ID="sTitle"><Font ss:Bold="1" ss:Size="14" ss:Color="#1E3A8A"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/></Style>
+  <Style ss:ID="sSub"><Font ss:Bold="1" ss:Size="10" ss:Color="#475569"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/></Style>
+  <Style ss:ID="sHead"><Font ss:Bold="1" ss:Size="10" ss:Color="#FFFFFF"/><Interior ss:Color="#1E3A8A" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="1"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
+  <Style ss:ID="sCell"><Font ss:Size="10"/><Alignment ss:Vertical="Center" ss:WrapText="1"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/></Borders></Style>
+  <Style ss:ID="sCellC"><Font ss:Size="10"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/></Borders></Style>
+  <Style ss:ID="sNum"><Font ss:Size="10"/><NumberFormat ss:Format="#,##0.00"/><Alignment ss:Horizontal="Right" ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/></Borders></Style>
+  <Style ss:ID="sTotal"><Font ss:Bold="1" ss:Size="10" ss:Color="#1E3A8A"/><Interior ss:Color="#E2E8F0" ss:Pattern="Solid"/><Alignment ss:Horizontal="Right" ss:Vertical="Center"/></Style>
+  <Style ss:ID="sTotalC"><Font ss:Bold="1" ss:Size="10" ss:Color="#1E3A8A"/><Interior ss:Color="#E2E8F0" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/></Style>
+  <Style ss:ID="sTotalNum"><Font ss:Bold="1" ss:Size="10" ss:Color="#1E3A8A"/><Interior ss:Color="#E2E8F0" ss:Pattern="Solid"/><NumberFormat ss:Format="#,##0.00"/><Alignment ss:Horizontal="Right" ss:Vertical="Center"/></Style>
+ </Styles>
+ <Worksheet ss:Name="የውሎ_አበል_ሪፖርት">
+  <Table>
+   <Column ss:Width="35"/>
+   <Column ss:Width="180"/>
+   <Column ss:Width="150"/>
+   <Column ss:Width="80"/>
+   <Column ss:Width="80"/>
+   <Column ss:Width="60"/>
+   <Column ss:Width="75"/>
+   <Column ss:Width="75"/>
+   <Column ss:Width="95"/>
+   <Column ss:Width="180"/>
+   ${rowsXml}
+  </Table>
+ </Worksheet>
+</Workbook>`;
+
+      const blob = new Blob([workbookXml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `የውሎ_አበል_ሪፖርት_${fy.replace('/','-')}.xls`;
+      a.click();
+    }
+
+    function xmlEsc(s) {
+      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    // Profile, PIN & Dark Mode
     function toggleDarkMode() {
       profile.darkMode = !profile.darkMode;
       document.body.classList.toggle('dark', profile.darkMode);
@@ -1412,29 +2367,36 @@
       document.getElementById('profDept').value = profile.dept || '';
       document.getElementById('profDefaultRate').value = profile.defaultRate || '';
       document.getElementById('profTodayEth').value = profile.customTodayEth || gregorianToEthiopian(new Date()).code;
+      document.getElementById('profPinCode').value = profile.pinCode || '';
       document.getElementById('profileModal').classList.add('open');
     }
     function closeProfileModal() {
       document.getElementById('profileModal').classList.remove('open');
     }
     function saveProfile() {
+      const pinVal = document.getElementById('profPinCode').value.trim();
+      if (pinVal && !/^\d{4}$/.test(pinVal)) {
+        alert('⚠️ PIN ኮድ 4 አሃዝ ቁጥር ብቻ መሆን አለበት (ወይም ባዶ ይተዉት)።');
+        return;
+      }
       profile.name = document.getElementById('profName').value.trim();
       profile.org = document.getElementById('profOrg').value.trim();
       profile.dept = document.getElementById('profDept').value.trim();
       profile.defaultRate = document.getElementById('profDefaultRate').value.trim();
       profile.customTodayEth = document.getElementById('profTodayEth').value.trim();
+      profile.pinCode = pinVal;
       localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
       if (profile.defaultRate) document.getElementById('mRate').value = profile.defaultRate;
       closeProfileModal();
       renderAll();
-      checkReminders(true);
+      evaluateSmartNotifications(true);
     }
 
     // Online / Offline Status Indicator
     function updateOnlineStatus() {
       const badge = document.getElementById('netStatusBadge');
       if (navigator.onLine) {
-        badge.textContent = '● Online (Sync ዝግጁ)';
+        badge.textContent = '● Online (ዝግጁ)';
         badge.classList.remove('offline');
       } else {
         badge.textContent = '● Offline ሁነታ';
@@ -1444,24 +2406,7 @@
     window.addEventListener('online', updateOnlineStatus);
     window.addEventListener('offline', updateOnlineStatus);
 
-    // Exports, Full Backup (including IndexedDB files) & Online Share
-    function exportCSV() {
-      const fy = getSelectedFY();
-      const fyMissions = missions.filter(m => m.fy === fy);
-      if (fyMissions.length === 0) { alert('ለማውረድ የተመዘገበ ዳታ የለም።'); return; }
-      const headers = ['ተ.ቁ', 'በጀት ዓመት', 'የጉዞ ምክንያት', 'መዳረሻ', 'መነሻ ቀን', 'መመለሻ ቀን', 'የቀን ብዛት', 'የቀን ተመን', 'ጠቅላላ ክፍያ', 'የክፍያ አይነት', 'ሁኔታ', 'ሰነድ ቁጥር', 'የተያያዙ ገጾች', 'ምርመራ'];
-      const rows = fyMissions.map((m, i) => [
-        i + 1, m.fy, `"${m.reason.replace(/"/g,'""')}"`, `"${m.dest.replace(/"/g,'""')}"`,
-        m.startDate, m.endDate, m.days, m.rate, m.total, `"${m.payment}"`, m.status, `"${m.docNo || ''}"`, m.fileCount || 0, `"${(m.note || '').replace(/"/g,'""')}"`
-      ]);
-      const csv = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `የውሎ_አበል_ሪፖርት_${fy.replace('/','-')}.csv`;
-      a.click();
-    }
-
+    // Full Backup & Restore
     async function downloadFullBackup() {
       const attachmentsMap = {};
       for (const m of missions) {
@@ -1497,30 +2442,15 @@
               await saveAttachmentsToDB(mId, files);
             }
           }
-          populateDays('start');
-          populateDays('end');
+          renderVisualDatePickers();
           renderAll();
-          checkReminders(true);
+          evaluateSmartNotifications(true);
           alert('✅ ሙሉ ባክአፕ (ከተያያዙ ፎቶ/PDF ሰነዶች ጋር) በተሳካ ሁኔታ ተመልሷል!');
         } catch {
           alert('⚠️ ልክ ያልሆነ የባክአፕ ፋይል ነው።');
         }
       };
       reader.readAsText(file);
-    }
-
-    function shareSummaryOnline() {
-      const fy = getSelectedFY();
-      const fyMissions = missions.filter(m => m.fy === fy);
-      const totalAmount = fyMissions.reduce((s, m) => s + m.total, 0);
-      const pendingAmount = fyMissions.filter(m => m.status === 'ያል-ተወዳደቀ').reduce((s, m) => s + m.total, 0);
-      const text = `የውሎ አበል ሪፖርት (${fy} ዓ.ም)\nሰራተኛ፡ ${profile.name || '-'}\nጠቅላላ ጉዞ፡ ${fyMissions.length}\nጠቅላላ ወጪ፡ ${totalAmount.toFixed(2)} ብር\nያልተወዳደቀ ቀሪ፡ ${pendingAmount.toFixed(2)} ብር`;
-      if (navigator.share) {
-        navigator.share({ title: 'የውሎ አበል ሪፖርት', text }).catch(() => {});
-      } else {
-        navigator.clipboard?.writeText(text);
-        alert('📋 የሪፖርቱ ማጠቃለያ ኮፒ ተደርጓል! ቴሌግራም ወይም ኢሜይል ላይ Paste አድርገው መላክ ይችላሉ።');
-      }
     }
 
     async function clearCurrentYearData() {
@@ -1530,10 +2460,10 @@
       for (const m of toDelete) await deleteAttachmentsFromDB(m.id);
       missions = missions.filter(m => m.fy !== fy);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(missions));
-      populateDays('start');
-      populateDays('end');
+      selectedReportIds = null;
+      renderVisualDatePickers();
       renderAll();
-      checkReminders(false);
+      evaluateSmartNotifications(false);
     }
 
     function escapeHtml(str) {
@@ -1541,13 +2471,15 @@
     }
 
     // Boot Application
+    checkPinLockOnBoot();
     if (profile.darkMode) document.body.classList.add('dark');
     populateFiscalYearDropdowns();
-    initSelectors();
+    initDestinationControls();
+    renderVisualDatePickers();
     if (profile.defaultRate) document.getElementById('mRate').value = profile.defaultRate;
     updateOnlineStatus();
     renderAll();
-    checkReminders(false);
+    evaluateSmartNotifications(false);
   </script>
 </body>
 </html>
